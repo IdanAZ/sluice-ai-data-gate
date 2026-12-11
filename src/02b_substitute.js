@@ -4,7 +4,7 @@ function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; 
 const rngFor = key => mulberry32(hash32(S.salt + '|' + key));
 const rint = (r, a, b) => a + Math.floor(r() * (b - a + 1)), pick = (r, arr) => arr[Math.floor(r() * arr.length)];
 const SUB_DOMAIN = 'example.org', NATO = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot', 'Golf', 'Hotel', 'Juliet', 'Kilo', 'Lima', 'Mike'];
-const QUASI = ['name', 'email', 'phone', 'il_id', 'date', 'amount', 'codename', 'iban'];
+const QUASI = ['username', 'host', 'name', 'email', 'phone', 'il_id', 'date', 'amount', 'codename', 'iban'];
 function mod97(s) { let m = 0; for (const ch of s) { const v = /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55); for (const d of v) m = (m * 10 + +d) % 97; } return m; }
 function refmt(orig, digits) { let i = 0; return orig.replace(/\d/g, () => digits[i++]); }
 const sameShape = (v, r, keep = 4) => [...v].map((ch, i) => i < keep ? ch : /\d/.test(ch) ? rint(r, 0, 9) : /[A-Z]/.test(ch) ? String.fromCharCode(65 + rint(r, 0, 25)) : /[a-z]/.test(ch) ? String.fromCharCode(97 + rint(r, 0, 25)) : ch).join('');
@@ -19,7 +19,14 @@ const gens = {
     if (/^gh[pousr]_/.test(o)) return o.slice(0, 4) + 'FAKE' + sameShape(o.slice(8), r, 0);
     if (/^eyJ/.test(o)) return o.split('.').map((p, i) => 'eyJ' + sameShape(p.slice(3), r, 0)).join('.');
     if (/^-----BEGIN/.test(o)) return '-----BEGIN FAKE PRIVATE KEY-----';
+    if (!/^[A-Za-z0-9]+$/.test(o) && o.length >= 6) { const body = sameShape(o, r, 0); return ('FAKE' + body.slice(4)).slice(0, o.length); }
     return 'FAKE' + sameShape(o.slice(4), r, 0);
+  },
+  username(o, r) { const sep = (o.match(/[._-]/) || ['.'])[0]; for (let t = 0; t < 20; t++) { const u = pick(r, [...NAMES.M, ...NAMES.F]).toLowerCase() + sep + pick(r, NAMES.L).toLowerCase().replace(/[^a-z]/g, ''); if (u !== o.toLowerCase()) return u; } return 'user' + sep + 'fake'; },
+  host(o, r) {
+    if (/^\d+\.\d+\.\d+\.\d+$/.test(o)) { const p = o.split('.').map(Number); let ip; do { ip = '192.0.2.' + (1 + Math.floor(r() * 253)); } while (ip === o); void p; return ip; }
+    const parts = o.split('.'), suffix = parts.slice(-1)[0], pre = ['db', 'app', 'svc', 'cache', 'api', 'batch'], nm = ['alpha', 'bravo', 'cedar', 'delta', 'ember', 'fjord', 'grove', 'harbor'];
+    return pick(r, pre) + '-' + pick(r, nm) + '-' + String(1 + Math.floor(r() * 9)).padStart(2, '0') + '.' + suffix;
   },
   amount(o, r) {
     const m = o.match(/^(\D*?)(\d[\d,]*)(\.\d+)?(\D*)$/); if (!m) return o; const num = m[2].replace(/,/g, ''), v = +num, dec = m[3] || '';

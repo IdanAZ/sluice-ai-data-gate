@@ -131,13 +131,13 @@ await p.focus('#tab-ev-rec'); await p.keyboard.press('ArrowLeft'); await sleep(1
 await go('#/event/rq_nope'); ok((await txt('h1')).includes('not found'), 'unknown request → empty state');
 
 console.log('Policy');
-await go('#/rules'); const n0 = (await p.$$('[data-ed]')).length; ok(n0 === 14, '14 rules'); await p.click('[data-ed="5"]'); await sleep(200); ok(!!(await p.$('.drawer')) && (await txt('.drawer')).includes('R-121'), 'rule drawer opens for R-121');
+await go('#/rules'); const n0 = (await p.$$('[data-ed]')).length; ok(n0 === 15, '15 rules'); await p.evaluate(() => [...document.querySelectorAll('[data-ed]')].find(b => b.closest('tr').textContent.includes('R-121')).click()); await sleep(200); ok(!!(await p.$('.drawer')) && (await txt('.drawer')).includes('R-121'), 'rule drawer opens for R-121');
 ok(await p.$eval('.drawer select[name=ract]', s => [...s.options].some(o => o.value === 'substitute')), 'Substitute is an action option');
 await p.select('.drawer select[name=ract]', 'block'); await p.click('#dSave'); await sleep(300); ok((await txt('.alert.warn')).includes('1 unpublished change'), 'draft banner shows 1 change');
 await p.click('#runImp'); await sleep(1100); ok(/\d+ of [\d,]+ past requests/.test(await txt('#impB')) && !(await txt('#impB')).startsWith('0 of') && (await txt('#impB')).includes('Substituted'), 'impact replay with substitute row: ' + (await txt('#impB p')).slice(0, 70));
-await p.click('#dPub'); await sleep(200); ok((await txt('.alert.info')).includes('v16'), 'publish → v16');
+await p.click('#dPub'); await sleep(200); ok((await txt('.alert.info')).includes('v17'), 'publish → v17');
 await p.click('#rAdd'); await sleep(150); await p.click('#dSave'); await sleep(150); ok((await txt('#fErr')).includes('rule name'), 'add-rule validation'); await p.keyboard.press('Escape'); await sleep(150); ok(!(await p.$('.drawer')), 'Escape closes drawer');
-await p.click('#rReset'); await sleep(250); ok((await txt('.alert.info')).includes('v15'), 'reset to v15');
+await p.click('#rReset'); await sleep(250); ok((await txt('.alert.info')).includes('v16'), 'reset to v16');
 await go('#/labels'); ok((await p.$$('[role=tab]')).length >= 0, 'labels view'); await p.select('#mx-Internal-public', 'block'); await sleep(250); ok((await txt('.alert.warn')).includes('unpublished'), 'label matrix edit → draft'); await p.click('#dDiscard'); await sleep(200);
 await go('#/sandbox'); ok((await p.$$('.mx tbody tr')).length >= 8, 'sandbox matrix'); const mx = await txt('#hmx'); const mt = await p.$eval('#hmx', e => e.closest('section').textContent); ok(mt.includes('Substituted') && mt.includes('Blocked'), 'sandbox matrix: identity changes the outcome (substituted vs blocked)'); ok((await txt('#hsp')).includes('What the AI would see'), 'sandbox shows substitute preview');
 await go('#/pipeline'); ok(!!(await p.$('svg.arch')) && (await txt('svg.arch')).includes('Mapping vault') && (await txt('svg.arch')).includes('Substitution'), 'architecture diagram has substitution + vault');

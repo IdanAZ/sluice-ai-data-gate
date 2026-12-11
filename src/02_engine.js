@@ -15,7 +15,7 @@ const NAMES = {
 };
 const nameRe = new RegExp('\\b(?:' + [...NAMES.M, ...NAMES.F].join('|') + ')\\s+(?:' + NAMES.L.join('|') + ')\\b', 'g');
 const MONTHS = 'January February March April May June July August September October November December'.split(' ');
-const PRIO = ['secret', 'card', 'iban', 'il_id', 'phone', 'email', 'date', 'amount', 'name', 'codename', 'label', 'medical', 'legal', 'hr', 'code'];
+const PRIO = ['secret', 'card', 'iban', 'il_id', 'phone', 'email', 'username', 'host', 'date', 'amount', 'name', 'codename', 'label', 'medical', 'legal', 'hr', 'code'];
 function csvFindings(text, add) {
   const lines = text.split('\n'); if (lines.length < 2) return; const hdr = lines[0].split(','); if (hdr.length < 3) return;
   const kind = hdr.map(h => { h = h.trim().toLowerCase(); return /(^|_)(full_)?name$|contact_name|employee_name/.test(h) ? 'name' : /salary|amount|premium|price|fee|compensation|_ils$|_usd$/.test(h) ? 'amount' : /date|birth/.test(h) ? 'date' : ''; });
@@ -32,7 +32,11 @@ function scan(text, pol = S.policy) {
   each(/\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,3})?\b/g, m => { if (ibanOk(m[0])) add('iban', m.index, m.index + m[0].length); });
   each(/(?<![\d-])\d{9}(?![\d-])/g, m => { if (ilIdOk(m[0])) add('il_id', m.index, m.index + 9); });
   each(/(?<![\d+])(?:\+972[- ]?|0)(?:5\d|[2-489]|7\d)[- ]?\d{3}[- ]?\d{4}(?!\d)/g, m => add('phone', m.index, m.index + m[0].length));
+  each(/\b[A-Za-z][A-Za-z0-9+.-]*:\/\/[^\s\/:@'"]+:([^\s\/:@'"]{4,})@/g, m => { const st = m.index + m[0].length - 1 - m[1].length; add('secret', st, st + m[1].length); });
   each(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, m => add('email', m.index, m.index + m[0].length));
+  each(/\b(?:login|log-in|username|user[ _-]?name|user[ _-]?id|userid|account name)\b\s*(?:[:=]|\bis\b)\s*["']?([A-Za-z][A-Za-z0-9._-]{2,31})/gi, m => { const st = m.index + m[0].length - m[1].length; add('username', st, st + m[1].length); });
+  each(/\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:internal|local|corp|lan)\b/gi, m => add('host', m.index, m.index + m[0].length));
+  each(/(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|198\.1[89])\.\d{1,3}\.\d{1,3}(?![\d.])/g, m => add('host', m.index, m.index + m[0].length));
   each(/\b(?:19|20)\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])\b|\b(?:0?[1-9]|[12]\d|3[01])[./](?:0?[1-9]|1[0-2])[./](?:19|20)\d{2}\b|\b(?:0?[1-9]|[12]\d|3[01])\s(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s(?:19|20)\d{2}\b/g, m => add('date', m.index, m.index + m[0].length));
   each(/(?:₪|\$|€|\b(?:NIS|ILS|USD|EUR))\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:₪|\$|€|\b(?:NIS|ILS|USD|EUR)\b)/g, m => add('amount', m.index, m.index + m[0].length));
   each(/\b(?:salary|salaries|bonus|compensation|payroll|premium|amount|price|fee|invoice|balance|income)\b[^\n\d]{0,24}?(\d[\d,]{2,}(?:\.\d+)?)/gi, m => { const st = m.index + m[0].length - m[1].length; add('amount', st, st + m[1].length); });

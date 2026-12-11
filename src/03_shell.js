@@ -24,7 +24,7 @@ function me() { const p = personas(); return p.find(u => u.id === S.persona) || 
 
 /* ---------- shell ---------- */
 const NAV = [
-  ['Workspace', [['compose', 'Send to AI', 'compose'], ['approvals', 'Approvals', 'approvals']]],
+  ['Workspace', [['compose', 'Send to AI', 'compose'], ['scenario', 'Live scenario', 'pipeline'], ['approvals', 'Approvals', 'approvals']]],
   ['Governance', [['overview', 'Overview', 'overview'], ['audit', 'Audit log', 'audit']]],
   ['Policy', [['rules', 'Policy rules', 'rules'], ['labels', 'Labels & detectors', 'labels'], ['sandbox', 'Policy sandbox', 'sandbox']]],
   ['Platform', [['pipeline', 'Data pipeline', 'pipeline']]],
@@ -57,10 +57,11 @@ function errorView(title) { return page({ crumbs: [['Sluice', '#/overview'], [ti
 let cleanup = [];
 async function route() {
   cleanup.forEach(f => f()); cleanup = [];
+  if (typeof scnStop === "function") { scnStop(); const hh = location.hash; if ((hh.replace(/^#\/?/, '') || 'overview').split('/')[0] === 'scenario' && hh !== SCN.lastHash) { SCN.i = -1; SCN.enter = true; } SCN.lastHash = hh; }
   const h = location.hash.replace(/^#\/?/, '') || 'overview'; const [r, arg] = h.split('/');
   $$('#side a').forEach(a => a.toggleAttribute('aria-current', false)); const cur = $(`#side a[data-r="${r}"]`) || $(`#side a[data-r="audit"]`); if (cur && (r === cur.dataset.r || r === 'event')) cur.setAttribute('aria-current', 'page');
   setNav(false);
-  const V = { approvals: vApprovals, compose: vCompose, overview: vOverview, audit: vAudit, event: vEvent, rules: vRules, labels: vLabels, sandbox: vSandbox, pipeline: vPipeline, about: vAbout }[r] || vOverview;
+  const V = { scenario: vScenario, approvals: vApprovals, compose: vCompose, overview: vOverview, audit: vAudit, event: vEvent, rules: vRules, labels: vLabels, sandbox: vSandbox, pipeline: vPipeline, about: vAbout }[r] || vOverview;
   const m = $('#main');
   if (!S.data && !S.loadErr && V !== vAbout) { m.innerHTML = loadingView('Loading'); return; }
   if (S.loadErr && V !== vAbout) { m.innerHTML = errorView('Audit data'); $('#retry').onclick = async () => { m.innerHTML = loadingView('Loading'); await loadData(); boot2(); }; return; }

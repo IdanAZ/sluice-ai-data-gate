@@ -72,9 +72,9 @@ Approvals
   ok  9 seeded pending requests across queues (9)
 Overview
   ok  requests scanned 6,394
-  ok  safe substitutes KPI 487
+  ok  safe substitutes KPI 509
   ok  charts drawn incl. substitute series
-  ok  rescued-from-blocking metric 188
+  ok  rescued-from-blocking metric 189
   ok  safe substitutes panel
   ok  view as table (decisions per day)
   ok  back to chart
@@ -99,15 +99,15 @@ Audit
   ok  tabs: arrow keys move selection
   ok  unknown request → empty state
 Policy
-  ok  14 rules
+  ok  15 rules
   ok  rule drawer opens for R-121
   ok  Substitute is an action option
   ok  draft banner shows 1 change
-  ok  impact replay with substitute row: 66 of 6,400 past requests (1.0%) would get a different decision under 
-  ok  publish → v16
+  ok  impact replay with substitute row: 67 of 6,400 past requests (1.0%) would get a different decision under 
+  ok  publish → v17
   ok  add-rule validation
   ok  Escape closes drawer
-  ok  reset to v15
+  ok  reset to v16
   ok  labels view
   ok  label matrix edit → draft
   ok  sandbox matrix
@@ -119,7 +119,7 @@ Nav
   ok  left nav collapses
   ok  "/" focuses global search
 Explanatory tooltips
-  ok  tooltips on every heading, KPI and table: overview (18)
+  ok  tooltips on every heading, KPI and table: overview (19)
   ok  tooltips on every heading, KPI and table: compose (8)
   ok  tooltips on every heading, KPI and table: approvals (7)
   ok  tooltips on every heading, KPI and table: audit (3)
@@ -128,7 +128,7 @@ Explanatory tooltips
   ok  tooltips on every heading, KPI and table: labels (5)
   ok  tooltips on every heading, KPI and table: sandbox (7)
   ok  tooltips on every heading, KPI and table: pipeline (13)
-  ok  tooltips on every heading, KPI and table: about (8)
+  ok  tooltips on every heading, KPI and table: about (9)
   ok  hover on a KPI card shows its tooltip
   ok  tooltip text explains the KPI
   ok  tooltip hides when the pointer leaves

@@ -61,6 +61,8 @@ const DETECTORS = [
   { id: 'name', name: 'Person name', method: 'Dictionary of first and last names, plus name columns in tables', label: 'Internal', tok: 'NAME', ex: 'Tamar Golan', sub: 1 },
   { id: 'amount', name: 'Amount or salary', method: 'Currency amounts, numbers beside pay keywords, and pay columns in tables', label: 'Confidential', tok: 'AMOUNT', ex: '31,500 ILS', sub: 1 },
   { id: 'date', name: 'Date', method: 'ISO dates, day-first dates and dates with month names', label: 'Internal', tok: 'DATE', ex: '2027-04-22', sub: 1 },
+  { id: 'username', name: 'Username or login', method: 'Login identifiers after "login", "username", "user id" or "account" labels', label: 'Internal', tok: 'USERNAME', ex: 'login: tamar.golan', sub: 1 },
+  { id: 'host', name: 'Internal hostname or IP', method: 'Internal DNS suffixes (.internal, .local, .corp, .lan) and private or internal IP addresses', label: 'Confidential', tok: 'HOST', ex: 'pg-claims-stg.internal, 10.24.8.17', sub: 1 },
   { id: 'code', name: 'Source code', method: 'Structural heuristics over 3+ consecutive code lines', label: 'Confidential', tok: 'CODE', ex: 'def retry_payment(...)' },
   { id: 'bulk_pii', name: 'Bulk personal data', method: '10+ personal identifiers in one request (customer or employee lists)', label: 'Restricted', tok: 'BULK', ex: 'CSV export with 25 contacts' }
 ];
@@ -70,7 +72,7 @@ const CODENAMES = ['Kestrel', 'Bluefin', 'Orchard Gate'];
 
 const SUBST_START = '2026-12-02';
 const DEFAULT_POLICY = {
-  version: 15, published: SUBST_START,
+  version: 16, published: '2026-12-11',
   matrix: { // label x tier -> default action
     Public: { internal: 'allow', enterprise: 'allow', public: 'allow' },
     Internal: { internal: 'allow', enterprise: 'allow', public: 'substitute' },
@@ -80,7 +82,8 @@ const DEFAULT_POLICY = {
   detectors: Object.fromEntries(DETECTORS.map(d => [d.id, { on: true, min: 1, label: d.label }])),
   rules: [
     { id: 'R-101', name: 'Finance may use masked card data on Harbor', det: 'card', depts: ['fin'], dests: ['harbor'], min: 1, action: 'redact', on: true, why: 'Finance can work with card data on the internal model, but the numbers are masked first.' },
-    { id: 'R-102', name: 'Card numbers never go to external AI (PCI DSS)', det: 'card', depts: [], dests: [], min: 1, action: 'block', on: true, why: 'Payment card numbers can never be sent to an AI tool. This is a PCI DSS requirement.' },
+    { id: 'R-103', name: 'Card numbers become Luhn-valid test cards on approved models', det: 'card', depts: [], dests: ['harbor', 'lumen'], min: 1, action: 'substitute', on: true, why: 'The real card number never leaves the company. It is swapped for a Luhn-valid test card number, so the AI can still reason about the payment.' },
+    { id: 'R-102', name: 'Card numbers never go to public AI tools (PCI DSS)', det: 'card', depts: [], dests: ['public'], min: 1, action: 'block', on: true, why: 'Payment card numbers can never be sent to an AI tool. This is a PCI DSS requirement.' },
     { id: 'R-110', name: 'Engineering debugs with fake keys on approved models', det: 'secret', depts: ['rnd'], dests: ['harbor', 'lumen'], min: 1, action: 'substitute', on: true, why: 'Real keys must never leave the company, so they are swapped for clearly fake keys of the same shape. The code still works for debugging.' },
     { id: 'R-111', name: 'Secrets and credentials are otherwise blocked', det: 'secret', depts: [], dests: [], min: 1, action: 'block', on: true, why: 'Passwords, keys and tokens can give an attacker direct access. Remove them and rotate the key if it was shared anywhere.' },
     { id: 'R-120', name: 'HR may use approved models for HR content', det: 'hr', depts: ['hr'], dests: ['harbor', 'lumen'], min: 1, action: 'allow', on: true, why: 'HR is allowed to work on HR material with approved, non-retaining models.' },
@@ -116,5 +119,5 @@ const S = {
   persona: LS.get('persona', null), salt: (sessionStorage.getItem('sluice.salt') || (() => { const v = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('sluice.salt', v); } catch {} return v; })()), dest: LS.get('dest', 'lumen'),
   compose: { text: '', file: null, thread: LS.get('thread', []) }
 };
-if (S.policy.version < 15) { S.policy = clone(DEFAULT_POLICY); LS.del('policy'); LS.del('draft'); }
+if (S.policy.version < 16) { S.policy = clone(DEFAULT_POLICY); LS.del('policy'); LS.del('draft'); }
 S.draft = LS.get('draft', null) || clone(S.policy);

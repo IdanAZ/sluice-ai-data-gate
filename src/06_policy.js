@@ -35,7 +35,7 @@ function vRules(m) {
     <section class="pn" id="impact" aria-labelledby="impH"><div class="pn-h"><h2 id="impH" tabindex="-1">Impact preview</h2><span class="sub">Replay the last 30 days of requests against the draft</span><div class="r"><button class="btn sm" id="runImp">Run replay</button></div></div><div class="pn-b" id="impB"><p class="muted" style="margin:0">Run a replay to see how many past requests would get a different decision under the draft policy. Nothing is enforced until you publish.</p></div></section>`
   });
   $('#rAdd').onclick = () => ruleDrawer(-1);
-  $('#rReset').onclick = () => { if (!confirm('Reset the draft and the published policy to the original v15 defaults?')) return; S.policy = clone(DEFAULT_POLICY); S.draft = clone(DEFAULT_POLICY); LS.del('policy'); saveDraft(); toast('Policy reset to v15 defaults'); vRules(m); };
+  $('#rReset').onclick = () => { if (!confirm('Reset the draft and the published policy to the original v16 defaults?')) return; S.policy = clone(DEFAULT_POLICY); S.draft = clone(DEFAULT_POLICY); LS.del('policy'); saveDraft(); toast('Policy reset to v15 defaults'); vRules(m); };
   $$('[data-ed]').forEach(b => b.onclick = () => ruleDrawer(+b.dataset.ed));
   const mv = (i, d) => { const r = P.rules.splice(i, 1)[0]; P.rules.splice(i + d, 0, r); saveDraft(); vRules(m); const btn = $(`[data-${d < 0 ? 'up' : 'dn'}="${i + d}"]:not([disabled])`) || $(`[data-ed="${i + d}"]`); btn.focus(); };
   $$('[data-up]').forEach(b => b.onclick = () => mv(+b.dataset.up, -1)); $$('[data-dn]').forEach(b => b.onclick = () => mv(+b.dataset.dn, 1));

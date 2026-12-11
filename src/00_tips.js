@@ -1,6 +1,13 @@
 /* ---------- explanatory tooltips (hover, keyboard focus, tap) ---------- */
 const TIPS = {
   /* page headings */
+  'Live scenario': 'A guided walkthrough that plays like a short video. The left side is the employee, the right side is the gate pipeline, and both move through the same step at the same time.',
+  'Employee view': 'What the employee sees in the AI chat or upload: the message, the alert, the offer to replace sensitive values, and the reply.',
+  'Behind the scenes': 'The gate pipeline running in sync with the employee view. Each step shows what it found or decided and how long it took, in milliseconds.',
+  'Watch a 60-second scenario': 'Opens the guided walkthrough. It plays by itself, and you can pause, step through it or replay it.',
+  'Detector matches': 'Each sensitive value a detector found, partly masked, and the check that confirmed it, such as a check digit or Luhn.',
+  'Policy lookup': 'For each finding, the rule that matched for this person and destination, and the action it asks for.',
+  'Mapping vault entries': 'The original-to-substitute pairs written to the in-company mapping vault, which is used later to restore real values for the employee.',
   'Governance overview': 'The state of AI data use across the company over the last 30 days. Every figure is calculated from the audit events below and follows the filters you set.',
   'Send to AI': 'Try the gate as a real employee. Pick who you are and where the message is going, and Sluice shows what the policy would do before anything is sent.',
   'Approvals': 'Requests held for a human decision. Each approver sees only the requests routed to their queue.',
@@ -110,7 +117,7 @@ function tipify() {
 const TIPS_TABLE = {
   'Substituted values by type': 'Safe substitutes panel', 'Intervention rate table': 'Intervention rate by department and destination', 'Most triggered rules': 'Most triggered rules', 'Recent high-risk requests': 'Recent high-risk requests',
   'Pending approvals': 'Pending approvals', 'Decided approvals': 'Decided approvals', 'Audit events table': 'Audit events', 'Policy evaluation': 'Policy evaluation', 'Policy rules table': 'Rules', 'Label taxonomy': 'Label taxonomy and default actions', 'Detector catalog': 'Detector catalog',
-  'Evaluation trace': 'Evaluation trace', 'Findings': 'Findings', 'Findings and the rule applied to each': 'Findings', 'Substitution mapping': 'Substitution mapping', 'Decision matrix': 'Same content, every department and destination', 'Architecture diagram': 'Architecture', 'Audit event contract': 'Audit event contract v3', 'Data quality checks': 'Data quality checks'
+  'Evaluation trace': 'Evaluation trace', 'Detector matches': 'Detector matches', 'Policy lookup': 'Policy lookup', 'Mapping vault entries': 'Mapping vault entries', 'Findings': 'Findings', 'Findings and the rule applied to each': 'Findings', 'Substitution mapping': 'Substitution mapping', 'Decision matrix': 'Same content, every department and destination', 'Architecture diagram': 'Architecture', 'Audit event contract': 'Audit event contract v3', 'Data quality checks': 'Data quality checks'
 };
 function tipInit() {
   if (document.getElementById('gtip')) return;

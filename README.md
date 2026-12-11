@@ -9,9 +9,9 @@ A clickable prototype of an **AI data gate**: a policy layer that inspects what 
 
 ## Screenshots
 
-| Safe substitute preview | Governance overview |
+| Live scenario, code upload | Governance overview |
 |---|---|
-| ![Side-by-side original message and what the AI will see, with the substitution mapping table](screenshots/desktop_01_substitute_preview.png) | ![Governance overview with KPIs, decisions per day and the safe substitutes panel](screenshots/desktop_08_overview.png) |
+| ![Side-by-side original message and what the AI will see, with the substitution mapping table](screenshots/scenario/desktop_code_08_swap.png) | ![Governance overview with KPIs, decisions per day and the safe substitutes panel](screenshots/desktop_08_overview.png) |
 
 | Re-identified AI reply | Approver inbox |
 |---|---|
@@ -28,6 +28,7 @@ Phone (390 px): [substitute preview](screenshots/phone_01_substitute_preview.png
 | Area | What it does |
 |---|---|
 | **Send to AI** (employee view) | Compose box with live inline highlighting, file attach (.txt .csv .md, simple .docx and .pdf parsed client-side), classification label, risk score, decision with a plain-language reason, one-click redacted version, approval request with justification, and a "where could this go?" comparison across destinations. |
+| **Live scenario** | A split-screen walkthrough that plays like a short video (Play, Pause, Replay, previous/next, step dots, speed, keyboard). Left: the employee's view. Right: the gate pipeline behind the scenes, in sync step by step, from intercept and detectors (check digit, Luhn, mod-97, key formats, entropy) through classification, policy lookup, the Substitute decision, the offer and acceptance, substitute generation with mapping-vault entries, leak check, outbound payload, AI reply, local re-identification and the audit record, with timings in ms and a progress rail. Scenario A is a chat message with a login, an Israeli ID, an IBAN, a card and a salary. Scenario B is a code upload with an API key, a DB password in a connection string, an internal hostname and IP, and customer emails, with a side-by-side diff. On phones the two sides become tabs with a sync indicator. Reduced-motion preference is respected. |
 | **Safe substitutes** | For Confidential content the gate can swap each sensitive value for a realistic fake (valid-check-digit Israeli ID, Luhn test card, valid IBAN, gender-consistent names, reserved-domain emails, shifted dates, perturbed amounts, same-shape fake secrets, neutral codenames). Side-by-side original / what the AI sees, a mapping table, a leak check, a simulated AI reply, and **Re-identify locally** from a 24 h in-company mapping vault. "Substitute" is a first-class policy action next to Allow, Redact, Approve and Block. |
 | **Approvals** | Simulated approver inbox: pending and decided queues per approver, review drawer, approve or deny (a comment is required to deny). Live requests from the compose view appear in the inbox. |
 | **Policy rules** | Ordered rules (finding × department × destination × min count → action). Edit in a drawer, reorder, enable or disable. Changes go to a **draft**, which you can **replay against 30 days of history** before publishing a new version. |
@@ -49,7 +50,7 @@ python3 -m http.server 8961 -d site
 Static site, no backend and no build dependencies. Deploys as-is to any static host.
 
 ## Tests
-`node test/verify.mjs` runs 154 checks (engine, substitute validity, consistency, no-leak and re-identification round-trips, compose, approvals, file parsing, filters, export, policy draft/replay/publish, tooltips, phone card layouts). `node test/a11y.mjs` runs axe-core on every view at 1440px and 390px, including the dialog and drawer states.
+`node test/scenario.mjs` runs 46 checks on the live scenario. `node test/verify.mjs` runs 154 checks (engine, substitute validity, consistency, no-leak and re-identification round-trips, compose, approvals, file parsing, filters, export, policy draft/replay/publish, tooltips, phone card layouts). `node test/a11y.mjs` runs axe-core on every view at 1440px and 390px, including the dialog and drawer states.
 
 ## Stack
 Vanilla JS, CSS, and hand-rolled SVG charts. Client-side .docx and .pdf text extraction uses the browser's `DecompressionStream`. Python data generator. Puppeteer and axe-core for tests. Typeface: IBM Plex (SIL OFL).
