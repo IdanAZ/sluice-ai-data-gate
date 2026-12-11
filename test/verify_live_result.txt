@@ -1,0 +1,168 @@
+Welcome
+  ok  welcome dialog opens on first visit
+  ok  welcome mentions safe substitutes
+  ok  Escape closes welcome
+  ok  welcome stays dismissed after reload
+Engine
+  ok  Israeli ID check digit
+  ok  Luhn
+  ok  IBAN mod-97
+  ok  complaint sample findings {"name":1,"il_id":1,"phone":1,"email":1,"card":1,"codename":1,"iban":1}
+  ok  clean text has no findings
+  ok  code sample: secret + code {"secret":1,"code":1}
+  ok  ticket sample: name, 2 dates, amount {"name":1,"il_id":1,"phone":1,"email":1,"date":2,"amount":1,"codename":1}
+Safe substitutes: unit checks
+  ok  substitution: id
+  ok  substitution: card
+  ok  substitution: iban
+  ok  substitution: phone
+  ok  substitution: email
+  ok  substitution: secret
+  ok  substitution: dates
+  ok  substitution: dateOffset
+  ok  substitution: amount
+  ok  substitution: codename
+  ok  substitution: nameGender
+  ok  substitution: emailFollowsName
+  ok  substitution: consistent
+  ok  substitution: sweep
+  ok  substitution: noLeak
+  ok  substitution: roundTrip
+  ok  substitution: replyHasSubs
+  ok  substitution: replyRestored
+  ok  substitution: general
+  ok  substitution: vaultOk
+  ok  substitution: vaultExpired
+  ok  substitution: deterministic
+Compose and substitute flow
+  ok  default persona is Customer Service
+  ok  CS + ticket + Lumen → Allow with safe substitutes
+  ok  primary button says Send with safe substitutes
+  ok  preview panel with leak check
+  ok  mapping table rows: 8
+  ok  side by side: original left, no originals on the right
+  ok  secondary action: send masked instead
+  ok  sent: thread shows only substitutes and a Re-identify button
+  ok  re-identified reply contains real values (Here is a draft reply you can adapt:  Dear Tamar,  Thank you…)
+  ok  vault note: in-network, never sent, 24 h
+  ok  live audit record has substitution + vault ref and no original values
+  ok  HR notes to public tools → Block (R-122)
+  ok  blocked requests show a masked preview
+  ok  Engineering + code + key + Lumen → safe substitutes (fake key)
+  ok  real key gone, fake key in, code kept
+  ok  Sales + key → Block
+  ok  CS + HR notes + Lumen → substitutes (R-121)
+  ok  .docx text extracted in browser
+  ok  .pdf text extracted in browser
+  ok  CSV columns detected and substituted (names, IDs, phones, dates, amounts)
+  ok  CSV header preserved, values replaced
+  ok  bulk CSV → approval
+Approvals
+  ok  short justification rejected
+  ok  request pending
+  ok  send stays disabled while pending
+  ok  live request is in the approver inbox
+  ok  deny requires a comment
+  ok  compose shows denial and comment
+  ok  still cannot send after denial
+  ok  approved in inbox → compose shows approved
+  ok  send enabled after approval
+  ok  approval tabs: Pending (9) | Decided (438)
+  ok  decided tab paginated (15 rows)
+  ok  9 seeded pending requests across queues (9)
+Overview
+  ok  requests scanned 6,394
+  ok  safe substitutes KPI 487
+  ok  charts drawn incl. substitute series
+  ok  rescued-from-blocking metric 188
+  ok  safe substitutes panel
+  ok  view as table (decisions per day)
+  ok  back to chart
+  ok  view as table (public share)
+  ok  chart hover tooltip
+  ok  filter token added
+  ok  filter reduces totals 1,135
+  ok  CSV export downloaded sluice_events_30d.csv
+  ok  CSV has substitution columns
+Audit
+  ok  25 rows on page 1
+  ok  live events are in the audit log
+  ok  table header with count and numbered pagination
+  ok  sort by score desc
+  ok  numbered pagination → page 2
+  ok  preferences: 50 rows + compact
+  ok  search filters to Legal
+  ok  filter by decision = Substituted
+  ok  event page has 3 tabs
+  ok  lineage shows 7 stages incl. substitution + vault
+  ok  audit record JSON has substitution block
+  ok  tabs: arrow keys move selection
+  ok  unknown request → empty state
+Policy
+  ok  14 rules
+  ok  rule drawer opens for R-121
+  ok  Substitute is an action option
+  ok  draft banner shows 1 change
+  ok  impact replay with substitute row: 66 of 6,400 past requests (1.0%) would get a different decision under 
+  ok  publish → v16
+  ok  add-rule validation
+  ok  Escape closes drawer
+  ok  reset to v15
+  ok  labels view
+  ok  label matrix edit → draft
+  ok  sandbox matrix
+  ok  sandbox matrix: identity changes the outcome (substituted vs blocked)
+  ok  sandbox shows substitute preview
+  ok  architecture diagram has substitution + vault
+  ok  about covers safe substitutes
+Nav
+  ok  left nav collapses
+  ok  "/" focuses global search
+Explanatory tooltips
+  ok  tooltips on every heading, KPI and table: overview (18)
+  ok  tooltips on every heading, KPI and table: compose (8)
+  ok  tooltips on every heading, KPI and table: approvals (7)
+  ok  tooltips on every heading, KPI and table: audit (3)
+  ok  tooltips on every heading, KPI and table: event/rq_9e3779b1 (3)
+  ok  tooltips on every heading, KPI and table: rules (4)
+  ok  tooltips on every heading, KPI and table: labels (5)
+  ok  tooltips on every heading, KPI and table: sandbox (7)
+  ok  tooltips on every heading, KPI and table: pipeline (13)
+  ok  tooltips on every heading, KPI and table: about (8)
+  ok  hover on a KPI card shows its tooltip
+  ok  tooltip text explains the KPI
+  ok  tooltip hides when the pointer leaves
+  ok  keyboard focus on the info button shows the tooltip
+  ok  aria-describedby carries the explanation
+  ok  Escape dismisses the tooltip
+  ok  Escape on a tooltip does not close anything else
+  ok  hovering a chart panel header shows its tooltip
+  ok  click on the info button pins the tooltip
+  ok  click elsewhere closes it
+  ok  tooltips never clip at screen edges (desktop)
+Phone 390
+  ok  overview: no horizontal overflow (390px)
+  ok  compose: no horizontal overflow (390px)
+  ok  approvals: no horizontal overflow (390px)
+  ok  audit: no horizontal overflow (390px)
+  ok  event/rq_9e3779b1: no horizontal overflow (390px)
+  ok  rules: no horizontal overflow (390px)
+  ok  labels: no horizontal overflow (390px)
+  ok  sandbox: no horizontal overflow (390px)
+  ok  pipeline: no horizontal overflow (390px)
+  ok  about: no horizontal overflow (390px)
+  ok  audit table renders as cards with labels
+  ok  rules table renders as cards
+  ok  substitute preview works on phone
+  ok  phone: tooltips fit the 390px screen on overview
+  ok  phone: tooltips fit the 390px screen on approvals
+  ok  phone: tooltips fit the 390px screen on pipeline
+  ok  phone: tooltips fit the 390px screen on rules
+  ok  phone: tap on the info button opens the tooltip
+  ok  phone: tap elsewhere closes it
+  ok  phone: tap on a KPI card opens its tooltip
+  ok  phone menu opens
+No JS errors
+  ok  no JS errors
+
+154 passed, 0 failed

@@ -1,0 +1,15 @@
+employee_id,full_name,national_id,department,base_salary_ils,bonus_pct,performance_rating,email
+E1907,Yael Azulay,810030585,Sales,22500,10,Below,yael.azulay@ophira-mutual.example
+E7870,Ran Cohen,711332130,Finance,32500,10,Below,ran.cohen@ophira-mutual.example
+E5526,Tamar Ohana,241598796,Finance,20500,0,Exceeds,tamar.ohana@ophira-mutual.example
+E4056,Gal Harel,120791892,Finance,35000,15,Exceeds,gal.harel@ophira-mutual.example
+E9016,Inbal Gabay,608242640,Sales,34000,5,Meets,inbal.gabay@ophira-mutual.example
+E6569,Noa Harel,297509648,Sales,22000,5,Below,noa.harel@ophira-mutual.example
+E3592,Ran Vaknin,460760192,Claims,37000,15,Meets,ran.vaknin@ophira-mutual.example
+E7028,Lior Katz,110279429,Sales,16500,10,Exceeds,lior.katz@ophira-mutual.example
+E4548,Omer Golan,730438975,Finance,33500,10,Exceeds,omer.golan@ophira-mutual.example
+E3918,Efrat Ohana,749412920,Claims,37000,8,Below,efrat.ohana@ophira-mutual.example
+E3635,Yossi Ohana,558485652,Finance,26000,8,Exceeds,yossi.ohana@ophira-mutual.example
+E8059,Erez Harel,727826190,Finance,29000,15,Below,erez.harel@ophira-mutual.example
+E1209,Dana Kaplan,949732226,Finance,38500,10,Exceeds,dana.kaplan@ophira-mutual.example
+E8072,Amit Harel,540567559,Sales,20500,0,Meets,amit.harel@ophira-mutual.example

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sluice · AI Data Gate · Idan Azarya</title>
+<meta name="description" content="Sluice is a portfolio prototype of an AI data gate: it inspects what employees are about to send to AI tools, classifies sensitivity, and applies identity-aware policies (allow, safe substitute, redact, approval, block), with a full audit pipeline and governance analytics. Synthetic data.">
+<meta name="author" content="Idan Azarya">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Sluice · AI Data Gate">
+<meta property="og:description" content="Inspect, classify and govern what employees send to AI tools. Identity-aware policies, safe substitutes, redaction, approvals and a full audit pipeline. Clickable prototype, synthetic data.">
+<meta property="og:url" content="https://sluice-ai-data-gate.pages.dev/">
+<link rel="canonical" href="https://sluice-ai-data-gate.pages.dev/">
+<meta property="og:image" content="https://sluice-ai-data-gate.pages.dev/og-image.png?v=15">
+<meta property="og:image:alt" content="Sluice safe substitute preview: the original message beside what the AI will see, with the mapping table">
+<meta name="twitter:image" content="https://sluice-ai-data-gate.pages.dev/og-image.png?v=15">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#15181D">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header id="top" role="banner">
+  <button class="tb-btn only-m" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="side">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg></button>
+  <a class="brand" href="#/overview" aria-label="Sluice home">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3"/><path d="M7 5v14M12 5v6M17 5v14M4.5 11h15"/></svg>
+    <span class="bname">Sluice</span><span class="bsub">AI Data Gate</span>
+  </a>
+  <div class="tb-org hide-m" title="Fictional organization"><span class="tb-k">Org</span> Ophira Mutual <span class="tb-env">prod · il-central</span></div>
+  <form class="tb-search hide-m" id="gsearch" role="search">
+    <label class="sr" for="gq">Search audit log</label>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+    <input id="gq" type="search" placeholder="Search request ID, user, rule" autocomplete="off"><kbd aria-hidden="true">/</kbd>
+  </form>
+  <div class="tb-right">
+    <label class="tb-persona"><span class="tb-k hide-m">Acting as</span><span class="sr">Acting as</span>
+      <select id="persona"></select></label>
+    <a class="tb-btn tb-about" href="#/about">About</a>
+  </div>
+</header>
+<div id="layout">
+  <nav id="side" aria-label="Main navigation"></nav>
+  <div id="scrim" hidden></div>
+  <main id="main" tabindex="-1"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="welcome" aria-labelledby="wTitle"></dialog>
+<script src="app.js?v=1"></script>
+</body>
+</html>

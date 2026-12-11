@@ -1,0 +1,14 @@
+# payment-service / staging config  (synthetic demo file)
+service: payment-service
+region: il-central
+db_host: pg-claims-stg.internal.example
+AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE
+AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+stripe_key = sk_test_FAKEEXAMPLEONLY00000
+
+def retry_payment(claim_id, attempts=3):
+    for i in range(attempts):
+        resp = client.post(f"/claims/{claim_id}/pay")
+        if resp.ok:
+            return resp.json()
+    raise PaymentError(claim_id)
