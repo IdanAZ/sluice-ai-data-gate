@@ -1,6 +1,12 @@
 /* ---------- explanatory tooltips (hover, keyboard focus, tap) ---------- */
 const TIPS = {
   /* page headings */
+  'Sensitive items detected': 'How many sensitive values Sluice found in this request, such as ID numbers, cards, secrets or customer emails.',
+  'Items substituted': 'How many of those values were swapped for realistic fakes before the request went to the AI.',
+  'Sensitive items that left the company': 'How many real sensitive values were included in what the AI received. After substitution or masking this is zero, confirmed by the leak check.',
+  'Added latency': 'The time the gate adds to the request for scanning, deciding and substituting, in milliseconds. A simulated figure for this demo.',
+  'Time saved vs. manual approval': 'Illustrative only: an assumed 25 minutes for a person to review and approve a request by hand, compared with an instant automated decision.',
+  'Outcome': 'A summary of how this request ended: what was protected, what the AI saw, and where the record is.',
   'Live scenario': 'A guided walkthrough that plays like a short video. The left side is the employee, the right side is the gate pipeline, and both move through the same step at the same time.',
   'Employee view': 'What the employee sees in the AI chat or upload: the message, the alert, the offer to replace sensitive values, and the reply.',
   'Behind the scenes': 'The gate pipeline running in sync with the employee view. Each step shows what it found or decided and how long it took, in milliseconds.',
@@ -90,6 +96,7 @@ const TIP_ALT = { 'Safe substitutes': { panel: 'Safe substitutes panel' } };
 function tipKey(el) {
   let t = el.textContent.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
   if (/^Request rq_/.test(t)) return 'Request rq';
+  if (el.closest('.finale')) return 'Outcome';
   if (/^Edit rule|^Add rule/.test(t)) return null;
   if (el.tagName === 'H2' && el.closest('section.pn') && t === 'Safe substitutes') return 'Safe substitutes panel';
   return TIPS[t] ? t : null;

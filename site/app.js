@@ -1,6 +1,12 @@
 /* ---------- explanatory tooltips (hover, keyboard focus, tap) ---------- */
 const TIPS = {
   /* page headings */
+  'Sensitive items detected': 'How many sensitive values Sluice found in this request, such as ID numbers, cards, secrets or customer emails.',
+  'Items substituted': 'How many of those values were swapped for realistic fakes before the request went to the AI.',
+  'Sensitive items that left the company': 'How many real sensitive values were included in what the AI received. After substitution or masking this is zero, confirmed by the leak check.',
+  'Added latency': 'The time the gate adds to the request for scanning, deciding and substituting, in milliseconds. A simulated figure for this demo.',
+  'Time saved vs. manual approval': 'Illustrative only: an assumed 25 minutes for a person to review and approve a request by hand, compared with an instant automated decision.',
+  'Outcome': 'A summary of how this request ended: what was protected, what the AI saw, and where the record is.',
   'Live scenario': 'A guided walkthrough that plays like a short video. The left side is the employee, the right side is the gate pipeline, and both move through the same step at the same time.',
   'Employee view': 'What the employee sees in the AI chat or upload: the message, the alert, the offer to replace sensitive values, and the reply.',
   'Behind the scenes': 'The gate pipeline running in sync with the employee view. Each step shows what it found or decided and how long it took, in milliseconds.',
@@ -90,6 +96,7 @@ const TIP_ALT = { 'Safe substitutes': { panel: 'Safe substitutes panel' } };
 function tipKey(el) {
   let t = el.textContent.replace(/\s*\([^)]*\)\s*$/, '').replace(/\s+/g, ' ').trim();
   if (/^Request rq_/.test(t)) return 'Request rq';
+  if (el.closest('.finale')) return 'Outcome';
   if (/^Edit rule|^Add rule/.test(t)) return null;
   if (el.tagName === 'H2' && el.closest('section.pn') && t === 'Safe substitutes') return 'Safe substitutes panel';
   return TIPS[t] ? t : null;
@@ -718,7 +725,8 @@ function vCompose(m) {
         </div></section>
     <section class="pn" aria-labelledby="hDec" id="decPn"><div class="pn-h"><h2 id="hDec">Gate decision</h2><span class="sub">Policy v${S.policy.version}</span></div><div id="dec" aria-live="polite"></div></section></div>
     <div id="prev"></div>
-    <section class="pn" aria-labelledby="hTh"><div class="pn-h"><h2 id="hTh">Conversation</h2><span class="sub">Demo only: no AI model is called</span>${C.thread.length ? '<div class="r"><button class="btn sm" id="thClr">Clear history</button></div>' : ''}</div><div class="pn-b" id="thread"></div></section>`
+    <section class="pn" aria-labelledby="hTh"><div class="pn-h"><h2 id="hTh">Conversation</h2><span class="sub">Demo only: no AI model is called</span>${C.thread.length ? '<div class="r"><button class="btn sm" id="thClr">Clear history</button></div>' : ''}</div><div class="pn-b" id="thread"></div></section>
+    <div id="finHost"></div>`
   });
   const ta = $('#msg'); ta.value = C.text;
   let tmr; ta.oninput = () => { C.text = ta.value; C.approval = null; clearTimeout(tmr); $('#scanSt').textContent = 'Scanning…'; tmr = setTimeout(rescan, 120); syncHL(); };
@@ -842,7 +850,25 @@ function renderThread() {
       <div><h3 class="sbh">What you see <span class="muted">${rid ? 're-identified locally' : 'not yet re-identified'}</span></h3>${rid ? `<pre class="redpv" aria-label="Re-identified reply">${rid.html}</pre>` : `<div class="reid-box">${v ? `<button class="btn pri" data-rid="${x.req}">Re-identify locally</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Swaps the real values back into this reply, for you only.</p>` : '<p class="muted" style="font-size:13px;margin:0">The mapping vault has expired or was cleared, so the substitutes can no longer be switched back. This is by design.</p>'}</div>`}</div></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">${rid ? `${rid.n} value${rid.n === 1 ? '' : 's'} restored. ` : ''}Mapping vault <span class="mono">${esc(x.vault)}</span> stays inside Ophira's network, is never sent to ${esc(x.dest)}, and expires ${x.exp ? tStr(new Date(x.exp)) : 'after 24 h'} (24 h).</p>` : `<p style="margin:0;font-size:13.5px">Received. In a real deployment the model's answer would appear here.</p>`}</div>`;
   }).join('')}</div>`;
-  $$('[data-rid]', t).forEach(b => b.onclick = () => { C.reid[b.dataset.rid] = true; renderThread(); $(`[aria-label="Re-identified reply"]`)?.focus(); });
+  $$('[data-rid]', t).forEach(b => b.onclick = () => { C.reid[b.dataset.rid] = true; renderThread(); const f = $('#finCmp-h'); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } else $(`[aria-label="Re-identified reply"]`)?.focus(); });
+  renderComposeFinale();
+}
+function renderComposeFinale() {
+  const host = $('#finHost'); if (!host) return;
+  const x = C.thread[C.thread.length - 1];
+  if (!x) { host.innerHTML = ''; return; }
+  const l = S.live.find(v => v.req === x.req), cnt = l ? l.cnt : {};
+  const detected = Object.entries(cnt).filter(([k]) => !['code', 'bulk_pii'].includes(k)).reduce((a, [, n]) => a + n, 0);
+  const reid = !!(x.reply && C.reid[x.req] && x.vault && vaultGet(x.vault));
+  const destName = x.dest;
+  host.innerHTML = finaleHTML({ id: 'finCmp', context: 'Send to AI · ' + destName, action: x.action, reidentified: reid || !x.reply, detected, substituted: x.subs || 0, latency: l ? l.lat : finLatency(x.req), dest: (DESTS.find(d => d.name === destName) || {}).id, req: x.req, vault: x.vault,
+    moments: [
+      { step: 0, t: 'Request checked', d: `${detected} sensitive value${detected === 1 ? '' : 's'} found.` },
+      { step: 0, t: 'Policy decision', d: `${ANAME[x.action] || x.action} for ${destName}.` },
+      { step: 0, t: x.subs ? 'Safe substitutes sent' : 'Message sent', d: x.subs ? `${x.subs} value${x.subs === 1 ? '' : 's'} swapped for realistic fakes.` : 'Sent as the policy allowed.' },
+      { step: 0, t: 'Audit record written', d: 'Logged as ' + x.req + '.' }],
+    ctas: [{ t: 'Watch the text scenario', href: '#/scenario/text', pri: true }, { t: 'Watch the code scenario', href: '#/scenario/code' }, { t: 'Open audit record', href: '#/event/' + x.req }] });
+  finaleMount($('#finCmp'));
 }
 /* ---------- governance: filters ---------- */
 S.f = { range: 30, tok: [], q: '' };
@@ -1375,6 +1401,28 @@ function scnDiff(M) {
   const rows = a.map((ln, i) => { const ch = ln !== b[i]; return `<div class="dl${ch ? ' del' : ''}"><span class="ln" aria-hidden="true">${i + 1}</span><span class="sg" aria-hidden="true">${ch ? '−' : ' '}</span><span class="lc">${esc(ln) || ' '}</span></div><div class="dl${ch ? ' add' : ''}"><span class="ln" aria-hidden="true">${i + 1}</span><span class="sg" aria-hidden="true">${ch ? '+' : ' '}</span><span class="lc">${esc(b[i] ?? '') || ' '}</span></div>`; }).join('');
   return `<div class="diffv"><div class="dh"><span>Original · stays with you</span><span>Safe replacement · what the AI will see</span></div><div class="db" tabindex="0" role="region" aria-label="Side-by-side diff of ${esc(M.sc.file)}, scrollable">${rows}</div></div>`;
 }
+function scnLogAudit(M) {
+  // write the scenario's synthetic request to the audit log once, so the finale's record link opens it
+  if (S.live.some(l => l.req === M.req) || S.events.some(e => e.req === M.req)) return;
+  const ev = M.ev;
+  const l = { req: M.req, t: new Date().toISOString(), user: M.u, dest: M.sc.dest, cnt: M.cnt, chars: M.sc.text.length, ftype: M.sc.file ? M.sc.file.split('.').pop() : '', lat: finLatency(M.req), subVals: M.ob.subCount || 0, rescued: false,
+    vault: { id: M.vault, ttl_h: 24, entries: M.ob.revs.length },
+    ev: { action: ev.action, label: ev.label, score: ev.score, rule: ev.rule, per: ev.per.map(p => ({ det: p.det, n: p.n, label: p.label, action: p.action, rule: p.rule, src: p.src, below: p.below })) }, outcome: 'Sent substituted', pv: S.policy.version, approval: null, scenario: true };
+  S.live.push(l); if (S.live.length > 50) S.live.shift(); LS.set('live', S.live); S.events.push(liveToEvent(l));
+}
+function scnFinale(M) {
+  scnLogAudit(M);
+  const detected = M.fs.filter(x => x.det !== 'code').length, substituted = M.ob.entries.filter(e => e.mode === 'sub').reduce((a, e) => a + Math.max(1, e.n), 0);
+  const other = M.sc.key === 'text' ? 'code' : 'text';
+  return finaleHTML({ id: 'finScn', context: M.sc.tab, action: M.ev.action, reidentified: true, detected, substituted, latency: finLatency(M.req), dest: M.sc.dest, req: M.req, vault: M.vault,
+    moments: [
+      { step: 2, t: 'Sensitive values detected', d: `${detected} values found and checked, highlighted inline.` },
+      { step: 5, t: 'Policy decided: safe substitutes', d: `For ${M.u.name} (${DEPT[M.u.dept]}) sending to ${DEST[M.sc.dest].name}.` },
+      { step: 7, t: 'Replacement offered and accepted', d: 'The employee chose “Replace with safe substitutes”.' },
+      { step: 10, t: 'Only fakes were sent', d: 'The leak check confirmed no original value left.' },
+      { step: 12, t: 'Reply restored and logged', d: 'Real values came back locally; the audit record was written.' }],
+    ctas: [{ t: other === 'code' ? 'Watch the code scenario' : 'Watch the text scenario', href: '#/scenario/' + other, pri: true }, { t: 'Try it yourself', attr: `data-fin-try="${M.sc.key}"` }, { t: 'Replay', attr: 'data-fin-replay' }, { t: 'Open audit record', href: '#/event/' + M.req }] });
+}
 function scnLeft(M) {
   const isCode = M.sc.key === 'code', dn = DEST[M.sc.dest].name, nFind = M.fs.filter(x => x.det !== 'code').length;
   const typed = SCN.i < 0 ? 0 : 1;
@@ -1470,11 +1518,12 @@ function vScenario(m, key) {
     <div class="dots" role="group" aria-label="Steps">${SCN_STEPS.map((s, k) => `<button type="button" class="dot${k === SCN.i ? ' on' : ''}${k < SCN.i ? ' past' : ''}" data-step="${k}" aria-label="Step ${k + 1}: ${s[1]}" ${k === SCN.i ? 'aria-current="step"' : ''}></button>`).join('')}<span class="dotlbl mono" id="scLbl">${SCN.i < 0 ? 'Ready' : `Step ${SCN.i + 1}/${SCN_STEPS.length} · ${SCN_STEPS[SCN.i][1]}`}</span></div>
     <div class="syncbar" aria-live="off"><span class="syncdot" aria-hidden="true"></span>In sync: <b id="scSync">${SCN.i < 0 ? 'Ready to play' : SCN_STEPS[SCN.i][1]}</b></div>
     <div class="seg phone-tabs" role="tablist" aria-label="Which side to show"><button role="tab" type="button" data-pane="emp" aria-selected="${SCN.tab === 'emp'}">Employee view</button><button role="tab" type="button" data-pane="gate" aria-selected="${SCN.tab === 'gate'}">Behind the scenes</button></div>
-    <div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>
+    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>`}
     <p class="sr" id="scLive" aria-live="polite"></p>` });
   document.title = 'Live scenario · Sluice AI Data Gate';
   $('#scSpeed').value = String(SCN.speed);
   bindScenario();
+  if (SCN.i >= SCN_STEPS.length - 1) finaleMount($('#finScn'));
   if (SCN.enter) { SCN.enter = false; if (!SCN.playing && SCN.i < 0) scnPlay(); }
 }
 function scnRender(announce) {
@@ -1505,6 +1554,81 @@ function bindScenario() {
   $('#scNext').onclick = () => { scnStop(); SCN.i = Math.min(SCN_STEPS.length - 1, SCN.i + 1); scnRender(true); };
   $('#scReplay').onclick = () => { scnStop(); SCN.i = -1; scnPlay(); };
   $('#scSpeed').onchange = e => { SCN.speed = +e.target.value; };
+}
+/* ---------- finale / outcome screen (Live scenario end + Compose end state) ---------- */
+const FIN_MANUAL_MIN = 25; // illustrative: assumed time for a manual approval round-trip
+function finLatency(req) { return 18 + (hash32('lat' + req) % 27); }
+function finHeadline(d, reid) {
+  const n = d.detected, s = d.substituted;
+  if (d.action === 'substitute') return `${reid ? 'Protected and done.' : 'Protected.'} ${n} sensitive value${n === 1 ? '' : 's'} never left Ophira, and the employee still got the answer.`;
+  if (d.action === 'redact') return `Protected. ${n} sensitive value${n === 1 ? '' : 's'} never left Ophira. They were masked before sending, and the message went through.`;
+  if (d.action === 'approval') return `Approved and sent. A named approver signed off, and the request is recorded in the audit log.`;
+  return `Sent safely. Nothing sensitive was found, so the message went through unchanged.`;
+}
+function finSub(d, reid) {
+  if (d.action === 'substitute') return reid ? 'The AI only ever saw realistic fakes. The real values were restored in the reply, on the employee\'s side only.' : 'The AI only ever saw realistic fakes. Use “Re-identify locally” on the reply to see the real values again.';
+  if (d.action === 'redact') return 'The AI saw labels such as [NAME-1] in place of the sensitive values.';
+  return 'Every request is recorded with who sent it, where it went and what the policy decided.';
+}
+function finaleHTML(d) {
+  const reid = !!d.reidentified;
+  const kpis = [
+    ['Sensitive items detected', d.detected, '', 'Sensitive items detected'],
+    ['Items substituted', d.substituted, '', 'Items substituted'],
+    ['Sensitive items that left the company', 0, '', 'Sensitive items that left the company'],
+    ['Added latency', d.latency, ' ms', 'Added latency'],
+    ['Time saved vs. manual approval', FIN_MANUAL_MIN, ' min', 'Time saved vs. manual approval']
+  ];
+  const leak = d.dest && DEST[d.dest] ? DEST[d.dest].name : 'the AI tool';
+  const without = d.action === 'substitute' || d.action === 'redact'
+    ? [['leak', `The real values reach ${esc(leak)}`, 'Customer IDs, accounts and secrets leave the company and may be stored or used for training.'], ['stuck', 'Or the request is blocked', 'The employee is stuck, waits for someone to approve it, or works around the rule.']]
+    : [['stuck', 'No record of what was sent', 'Nobody can tell later who sent what, or where it went.']];
+  const moments = d.moments || [];
+  return `<section class="finale" aria-labelledby="${d.id}-h" id="${d.id}">
+    <div class="fin-hero">
+      <div class="fin-shield" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="sh" d="M24 4 8 10v12c0 10 6.8 17.6 16 22 9.2-4.4 16-12 16-22V10z"/><path class="ck" d="m16.5 24.5 5.2 5.2 10-10.4"/></svg></div>
+      <div class="fin-ht"><span class="fin-k">Outcome · ${esc(d.context)}</span><h2 id="${d.id}-h" tabindex="-1">${esc(finHeadline(d, reid))}</h2><p>${esc(finSub(d, reid))}</p></div>
+    </div>
+    <div class="fin-kpis" role="list">${kpis.map(([k, v, unit, tip], i) => `<div class="fkpi" role="listitem" data-finkpi="${esc(tip)}"><div class="k">${esc(k)}${k.startsWith('Time saved') ? ' <span class="illus">illustrative</span>' : ''}</div><div class="v${i === 2 ? ' zero' : ''}"><span class="cnt" data-to="${v}">${fmt(v)}</span><span class="u">${unit}</span></div></div>`).join('')}</div>
+    <div class="fin-cmp">
+      <div class="fcmp bad"><div class="fcmp-h"><span class="tag">Without Sluice</span><b>Data leaks, or work stops</b></div>
+        <div class="flow" aria-hidden="true"><span class="node">Employee</span><span class="arrow bad"><i></i></span><span class="node ext">External AI</span></div>
+        <ul>${without.map(([c, t, x]) => `<li class="${c}"><b>${t}</b><span>${x}</span></li>`).join('')}</ul></div>
+      <div class="fcmp good"><div class="fcmp-h"><span class="tag">With Sluice</span><b>Safe data goes out, work continues</b></div>
+        <div class="flow" aria-hidden="true"><span class="node">Employee</span><span class="arrow"><i></i></span><span class="node gate">Sluice<small>swaps fakes in</small></span><span class="arrow"><i></i></span><span class="node ext">AI tool</span><span class="arrow back"><i></i></span><span class="node">Reply restored locally</span></div>
+        <ul><li class="ok"><b>${d.substituted ? `${d.substituted} value${d.substituted === 1 ? '' : 's'} swapped for realistic fakes` : 'Checked before sending'}</b><span>The AI gets a usable request. The originals stay inside Ophira.</span></li><li class="ok"><b>The employee gets the answer</b><span>Real values are restored locally from the mapping vault.</span></li><li class="ok"><b>An audit record is written</b><span>Who, where, what kind of data and the decision. Never the content.</span></li></ul></div>
+    </div>
+    ${moments.length ? `<div class="fin-recap"><h3>What happened</h3><ol>${moments.map((mm, i) => `<li><button type="button" class="rm" data-jump="${mm.step}" data-src="${d.id}"><span class="rn" aria-hidden="true">${i + 1}</span><span class="rt"><b>${esc(mm.t)}</b><span>${esc(mm.d)}</span></span></button></li>`).join('')}</ol></div>` : ''}
+    <div class="fin-audit"><div><span class="k">Audit record</span> <a class="mono" href="#/event/${esc(d.req)}">${esc(d.req)}</a> <span class="muted">opens in the Audit view</span></div>${d.vault ? `<div class="muted">Mapping vault <span class="mono">${esc(d.vault)}</span> stays inside Ophira, is never sent to the AI, and expires after 24 h.</div>` : ''}</div>
+    <div class="fin-cta">${d.ctas.map(c => c.href ? `<a class="btn${c.pri ? ' pri' : ''}" href="${c.href}"${c.attr || ''}>${esc(c.t)}</a>` : `<button type="button" class="btn${c.pri ? ' pri' : ''}" ${c.attr || ''}>${esc(c.t)}</button>`).join('')}</div>
+  </section>`;
+}
+function finaleMount(root) {
+  if (!root) return;
+  // tooltips on KPI tiles
+  root.querySelectorAll('.fkpi[data-finkpi]').forEach(el => { const key = el.dataset.finkpi; if (!TIPS[key]) return; el.tabIndex = 0; if (!el.dataset.tipd) tipAttach(el, key); });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.querySelectorAll('.cnt').forEach(el => {
+    const to = +el.dataset.to; if (reduce || !to) { el.textContent = fmt(to); return; }
+    const t0 = performance.now(), dur = 900; el.textContent = '0';
+    const tick = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  root.querySelectorAll('[data-jump]').forEach(b => { if (b.dataset.src !== 'finScn') { b.disabled = true; b.classList.add('static'); b.title = ''; } else b.onclick = () => finaleJump(b.dataset.src, +b.dataset.jump); });
+  root.querySelectorAll('[data-fin-replay]').forEach(b => b.onclick = () => { SCN.i = -1; scnPlay(); window.scrollTo(0, 0); });
+  root.querySelectorAll('[data-fin-try]').forEach(b => b.onclick = () => finaleTry(b.dataset.finTry));
+}
+function finaleJump(src, step) {
+  if (src === 'finScn') { scnStop(); SCN.i = step; scnRender(true); window.scrollTo(0, 0); }
+  else { const el = document.querySelector('#thread'); el?.scrollIntoView({ block: 'start' }); }
+}
+function finaleTry(kind) {
+  const sc = SCEN[kind] || SCEN.text;
+  const u = personas().find(x => x.dept === sc.persona); if (u) { S.persona = u.id; LS.set('persona', u.id); }
+  S.dest = sc.dest; LS.set('dest', S.dest);
+  C.text = sc.text; C.file = null; C.approval = null;
+  location.hash = '#/compose';
+  setTimeout(() => { const sel = $('#persona'); if (sel && u) { sel.value = u.id; } const ta = $('#msg'); if (ta) { ta.value = C.text; ta.dispatchEvent(new Event('input', { bubbles: true })); } const r = $(`input[name=dest][value=${sc.dest}]`); if (r) r.checked = true; rescan(); }, 350);
 }
 /* ---------- pipeline ---------- */
 function vPipeline(m) {

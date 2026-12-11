@@ -28,7 +28,8 @@ function vCompose(m) {
         </div></section>
     <section class="pn" aria-labelledby="hDec" id="decPn"><div class="pn-h"><h2 id="hDec">Gate decision</h2><span class="sub">Policy v${S.policy.version}</span></div><div id="dec" aria-live="polite"></div></section></div>
     <div id="prev"></div>
-    <section class="pn" aria-labelledby="hTh"><div class="pn-h"><h2 id="hTh">Conversation</h2><span class="sub">Demo only: no AI model is called</span>${C.thread.length ? '<div class="r"><button class="btn sm" id="thClr">Clear history</button></div>' : ''}</div><div class="pn-b" id="thread"></div></section>`
+    <section class="pn" aria-labelledby="hTh"><div class="pn-h"><h2 id="hTh">Conversation</h2><span class="sub">Demo only: no AI model is called</span>${C.thread.length ? '<div class="r"><button class="btn sm" id="thClr">Clear history</button></div>' : ''}</div><div class="pn-b" id="thread"></div></section>
+    <div id="finHost"></div>`
   });
   const ta = $('#msg'); ta.value = C.text;
   let tmr; ta.oninput = () => { C.text = ta.value; C.approval = null; clearTimeout(tmr); $('#scanSt').textContent = 'Scanning…'; tmr = setTimeout(rescan, 120); syncHL(); };
@@ -152,5 +153,23 @@ function renderThread() {
       <div><h3 class="sbh">What you see <span class="muted">${rid ? 're-identified locally' : 'not yet re-identified'}</span></h3>${rid ? `<pre class="redpv" aria-label="Re-identified reply">${rid.html}</pre>` : `<div class="reid-box">${v ? `<button class="btn pri" data-rid="${x.req}">Re-identify locally</button><p class="muted" style="font-size:12.5px;margin:8px 0 0">Swaps the real values back into this reply, for you only.</p>` : '<p class="muted" style="font-size:13px;margin:0">The mapping vault has expired or was cleared, so the substitutes can no longer be switched back. This is by design.</p>'}</div>`}</div></div>
       <p class="muted" style="font-size:12.5px;margin:8px 0 0">${rid ? `${rid.n} value${rid.n === 1 ? '' : 's'} restored. ` : ''}Mapping vault <span class="mono">${esc(x.vault)}</span> stays inside Ophira's network, is never sent to ${esc(x.dest)}, and expires ${x.exp ? tStr(new Date(x.exp)) : 'after 24 h'} (24 h).</p>` : `<p style="margin:0;font-size:13.5px">Received. In a real deployment the model's answer would appear here.</p>`}</div>`;
   }).join('')}</div>`;
-  $$('[data-rid]', t).forEach(b => b.onclick = () => { C.reid[b.dataset.rid] = true; renderThread(); $(`[aria-label="Re-identified reply"]`)?.focus(); });
+  $$('[data-rid]', t).forEach(b => b.onclick = () => { C.reid[b.dataset.rid] = true; renderThread(); const f = $('#finCmp-h'); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } else $(`[aria-label="Re-identified reply"]`)?.focus(); });
+  renderComposeFinale();
+}
+function renderComposeFinale() {
+  const host = $('#finHost'); if (!host) return;
+  const x = C.thread[C.thread.length - 1];
+  if (!x) { host.innerHTML = ''; return; }
+  const l = S.live.find(v => v.req === x.req), cnt = l ? l.cnt : {};
+  const detected = Object.entries(cnt).filter(([k]) => !['code', 'bulk_pii'].includes(k)).reduce((a, [, n]) => a + n, 0);
+  const reid = !!(x.reply && C.reid[x.req] && x.vault && vaultGet(x.vault));
+  const destName = x.dest;
+  host.innerHTML = finaleHTML({ id: 'finCmp', context: 'Send to AI · ' + destName, action: x.action, reidentified: reid || !x.reply, detected, substituted: x.subs || 0, latency: l ? l.lat : finLatency(x.req), dest: (DESTS.find(d => d.name === destName) || {}).id, req: x.req, vault: x.vault,
+    moments: [
+      { step: 0, t: 'Request checked', d: `${detected} sensitive value${detected === 1 ? '' : 's'} found.` },
+      { step: 0, t: 'Policy decision', d: `${ANAME[x.action] || x.action} for ${destName}.` },
+      { step: 0, t: x.subs ? 'Safe substitutes sent' : 'Message sent', d: x.subs ? `${x.subs} value${x.subs === 1 ? '' : 's'} swapped for realistic fakes.` : 'Sent as the policy allowed.' },
+      { step: 0, t: 'Audit record written', d: 'Logged as ' + x.req + '.' }],
+    ctas: [{ t: 'Watch the text scenario', href: '#/scenario/text', pri: true }, { t: 'Watch the code scenario', href: '#/scenario/code' }, { t: 'Open audit record', href: '#/event/' + x.req }] });
+  finaleMount($('#finCmp'));
 }

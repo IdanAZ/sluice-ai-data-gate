@@ -125,6 +125,28 @@ function scnDiff(M) {
   const rows = a.map((ln, i) => { const ch = ln !== b[i]; return `<div class="dl${ch ? ' del' : ''}"><span class="ln" aria-hidden="true">${i + 1}</span><span class="sg" aria-hidden="true">${ch ? '−' : ' '}</span><span class="lc">${esc(ln) || ' '}</span></div><div class="dl${ch ? ' add' : ''}"><span class="ln" aria-hidden="true">${i + 1}</span><span class="sg" aria-hidden="true">${ch ? '+' : ' '}</span><span class="lc">${esc(b[i] ?? '') || ' '}</span></div>`; }).join('');
   return `<div class="diffv"><div class="dh"><span>Original · stays with you</span><span>Safe replacement · what the AI will see</span></div><div class="db" tabindex="0" role="region" aria-label="Side-by-side diff of ${esc(M.sc.file)}, scrollable">${rows}</div></div>`;
 }
+function scnLogAudit(M) {
+  // write the scenario's synthetic request to the audit log once, so the finale's record link opens it
+  if (S.live.some(l => l.req === M.req) || S.events.some(e => e.req === M.req)) return;
+  const ev = M.ev;
+  const l = { req: M.req, t: new Date().toISOString(), user: M.u, dest: M.sc.dest, cnt: M.cnt, chars: M.sc.text.length, ftype: M.sc.file ? M.sc.file.split('.').pop() : '', lat: finLatency(M.req), subVals: M.ob.subCount || 0, rescued: false,
+    vault: { id: M.vault, ttl_h: 24, entries: M.ob.revs.length },
+    ev: { action: ev.action, label: ev.label, score: ev.score, rule: ev.rule, per: ev.per.map(p => ({ det: p.det, n: p.n, label: p.label, action: p.action, rule: p.rule, src: p.src, below: p.below })) }, outcome: 'Sent substituted', pv: S.policy.version, approval: null, scenario: true };
+  S.live.push(l); if (S.live.length > 50) S.live.shift(); LS.set('live', S.live); S.events.push(liveToEvent(l));
+}
+function scnFinale(M) {
+  scnLogAudit(M);
+  const detected = M.fs.filter(x => x.det !== 'code').length, substituted = M.ob.entries.filter(e => e.mode === 'sub').reduce((a, e) => a + Math.max(1, e.n), 0);
+  const other = M.sc.key === 'text' ? 'code' : 'text';
+  return finaleHTML({ id: 'finScn', context: M.sc.tab, action: M.ev.action, reidentified: true, detected, substituted, latency: finLatency(M.req), dest: M.sc.dest, req: M.req, vault: M.vault,
+    moments: [
+      { step: 2, t: 'Sensitive values detected', d: `${detected} values found and checked, highlighted inline.` },
+      { step: 5, t: 'Policy decided: safe substitutes', d: `For ${M.u.name} (${DEPT[M.u.dept]}) sending to ${DEST[M.sc.dest].name}.` },
+      { step: 7, t: 'Replacement offered and accepted', d: 'The employee chose “Replace with safe substitutes”.' },
+      { step: 10, t: 'Only fakes were sent', d: 'The leak check confirmed no original value left.' },
+      { step: 12, t: 'Reply restored and logged', d: 'Real values came back locally; the audit record was written.' }],
+    ctas: [{ t: other === 'code' ? 'Watch the code scenario' : 'Watch the text scenario', href: '#/scenario/' + other, pri: true }, { t: 'Try it yourself', attr: `data-fin-try="${M.sc.key}"` }, { t: 'Replay', attr: 'data-fin-replay' }, { t: 'Open audit record', href: '#/event/' + M.req }] });
+}
 function scnLeft(M) {
   const isCode = M.sc.key === 'code', dn = DEST[M.sc.dest].name, nFind = M.fs.filter(x => x.det !== 'code').length;
   const typed = SCN.i < 0 ? 0 : 1;
@@ -220,11 +242,12 @@ function vScenario(m, key) {
     <div class="dots" role="group" aria-label="Steps">${SCN_STEPS.map((s, k) => `<button type="button" class="dot${k === SCN.i ? ' on' : ''}${k < SCN.i ? ' past' : ''}" data-step="${k}" aria-label="Step ${k + 1}: ${s[1]}" ${k === SCN.i ? 'aria-current="step"' : ''}></button>`).join('')}<span class="dotlbl mono" id="scLbl">${SCN.i < 0 ? 'Ready' : `Step ${SCN.i + 1}/${SCN_STEPS.length} · ${SCN_STEPS[SCN.i][1]}`}</span></div>
     <div class="syncbar" aria-live="off"><span class="syncdot" aria-hidden="true"></span>In sync: <b id="scSync">${SCN.i < 0 ? 'Ready to play' : SCN_STEPS[SCN.i][1]}</b></div>
     <div class="seg phone-tabs" role="tablist" aria-label="Which side to show"><button role="tab" type="button" data-pane="emp" aria-selected="${SCN.tab === 'emp'}">Employee view</button><button role="tab" type="button" data-pane="gate" aria-selected="${SCN.tab === 'gate'}">Behind the scenes</button></div>
-    <div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>
+    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>`}
     <p class="sr" id="scLive" aria-live="polite"></p>` });
   document.title = 'Live scenario · Sluice AI Data Gate';
   $('#scSpeed').value = String(SCN.speed);
   bindScenario();
+  if (SCN.i >= SCN_STEPS.length - 1) finaleMount($('#finScn'));
   if (SCN.enter) { SCN.enter = false; if (!SCN.playing && SCN.i < 0) scnPlay(); }
 }
 function scnRender(announce) {

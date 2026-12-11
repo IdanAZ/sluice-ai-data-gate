@@ -60,3 +60,7 @@ Every heading, KPI card and table carries a plain-English tooltip (what it shows
 
 ## License
 MIT. See [LICENSE](LICENSE). The IBM Plex fonts are licensed under the SIL Open Font License.
+
+## Outcome screen
+
+When a Live scenario (text or code) reaches its last step, and after a message is sent from Send to AI (and again after re-identifying the reply), Sluice shows an outcome screen: a plain-language headline, count-up KPIs (detected, substituted, left the company = 0, added latency, illustrative time saved), a visual "Without Sluice vs With Sluice" comparison, a recap of the key moments (click a moment to jump back to that step in the scenario), the audit record link and vault expiry, and next-step buttons. Tests: `node test/finale.mjs`.
