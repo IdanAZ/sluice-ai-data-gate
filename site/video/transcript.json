@@ -1,0 +1,101 @@
+{
+ "duration": 86.65,
+ "cues": [
+  {
+   "start": 0,
+   "end": 4.0,
+   "step": "Intro",
+   "text": "Title card: Sluice, AI Data Gate, by Idan Azarya. Fictional insurer, synthetic data."
+  },
+  {
+   "start": 6.65,
+   "end": 12.76,
+   "step": "Code upload",
+   "text": "Left: a developer uploads code with a cloud key, a password and an internal host. Right: the gate, live"
+  },
+  {
+   "start": 12.76,
+   "end": 17.89,
+   "step": "Code upload",
+   "text": "Secrets found by pattern and entropy, each match validated"
+  },
+  {
+   "start": 17.89,
+   "end": 23.04,
+   "step": "Code upload",
+   "text": "Policy decides: safe substitutes, not a flat block"
+  },
+  {
+   "start": 23.04,
+   "end": 29.88,
+   "step": "Code upload",
+   "text": "Obviously fake secrets, same length: the code still works"
+  },
+  {
+   "start": 29.88,
+   "end": 34.79,
+   "step": "Code upload",
+   "text": "The AI fixes the code; real values are restored locally"
+  },
+  {
+   "start": 37.09,
+   "end": 44.44,
+   "step": "Text scenario",
+   "text": "Left: an agent pastes an ID, a card, a bank account and a salary into an AI chat. Right: what the gate does"
+  },
+  {
+   "start": 44.44,
+   "end": 51.27,
+   "step": "Text scenario",
+   "text": "Detectors validate every match: ID check digit, card Luhn, IBAN mod-97"
+  },
+  {
+   "start": 51.27,
+   "end": 53.55,
+   "step": "Text scenario",
+   "text": "Policy v16 decides: Substitute, not a flat block"
+  },
+  {
+   "start": 53.55,
+   "end": 58.14,
+   "step": "Text scenario",
+   "text": "The employee is offered a working alternative and accepts it"
+  },
+  {
+   "start": 58.14,
+   "end": 62.65,
+   "step": "Text scenario",
+   "text": "Real values become format-preserving fakes, mapped in a local vault"
+  },
+  {
+   "start": 62.65,
+   "end": 67.19,
+   "step": "Text scenario",
+   "text": "Only the substituted text reaches the AI tool"
+  },
+  {
+   "start": 67.19,
+   "end": 71.26,
+   "step": "Text scenario",
+   "text": "The reply is re-identified locally: real values back, on the employee\u2019s side only"
+  },
+  {
+   "start": 74.21,
+   "end": 79.08,
+   "step": "Outcome",
+   "text": "Protected and done: sensitive values stayed inside, and the employee got the answer"
+  },
+  {
+   "start": 79.53,
+   "end": 82.59,
+   "step": "Outcome",
+   "text": "Without Sluice: a leak or a blocked employee. With Sluice: neither"
+  },
+  {
+   "start": 83.05,
+   "end": 86.65,
+   "step": "End",
+   "text": "End card: sluice-ai-data-gate.pages.dev, GitHub IdanAZ/sluice-ai-data-gate, LinkedIn Idan Azarya."
+  }
+ ]
+}

@@ -961,7 +961,7 @@ function vOverview(m, _, fkey) {
     crumbs: [['Sluice', '#/overview'], ['Governance'], ['Overview']], title: 'Governance overview',
     desc: `What employees at Ophira Mutual sent to AI tools, and what the gate did about it. Last ${S.f.range} days, all departments unless filtered.`,
     acts: `<button class="btn" id="exp">${ic('dl')}Export CSV</button><a class="btn pri" href="#/audit">Open audit log</a>`,
-    body: `<section class="hero" aria-labelledby="heroH"><div class="hero-t"><span class="hero-k">Live scenario · split screen</span><h2 id="heroH">Watch a 60-second scenario</h2><p>See an employee paste customer and payment details into an AI chat, or upload code with secrets. The left side shows what the employee sees; the right side shows the gate working behind the scenes, step by step, until the safe replacement is accepted and swapped in.</p></div><div class="hero-a"><a class="btn pri" href="#/scenario/text">Play scenario A · Text</a><a class="btn" href="#/scenario/code">Play scenario B · Code upload</a></div></section>
+    body: `<section class="hero" aria-labelledby="heroH"><div class="hero-t"><span class="hero-k">Live scenario · split screen</span><h2 id="heroH">Watch a 60-second scenario</h2><p>See an employee paste customer and payment details into an AI chat, or upload code with secrets. The left side shows what the employee sees; the right side shows the gate working behind the scenes, step by step, until the safe replacement is accepted and swapped in.</p></div><div class="hero-a"><a class="btn pri" href="#/scenario/text">Play scenario A · Text</a><a class="btn" href="#/scenario/code">Play scenario B · Code upload</a><button type="button" class="btn" data-demo>Watch the demo video</button></div></section>
     <div class="pn" style="margin-bottom:16px">${filterBar('fbar', false)}</div>
     ${!n ? `<div class="pn"><div class="empty">${ic('inbox')}<h3>No events match these filters</h3><p>Try a wider time range or remove a filter.</p><button class="btn" id="fclr2">Clear filters</button></div></div>` : `
     <div class="kpis" role="list">${['Requests scanned', 'Sent as-is', 'Safe substitutes', 'Redacted', 'Approval requests', 'Blocked'].map((k, i) => `<div role="listitem" class="kpi"><div class="k">${k}</div><div class="v">${[fmt(n), pct(c.allow, n).toFixed(1) + '%', fmt(c.substitute), fmt(c.redact), fmt(c.approval), fmt(c.block)][i]}</div><div class="d">${[`${fmt(new Set(ev.map(e => e.user.id)).size)} employees`, `${fmt(c.allow)} requests`, `${fmt(resc)} rescued from blocking`, `${pct(c.redact, n).toFixed(1)}% of requests`, appr.length ? `${pct(apOk, appr.length).toFixed(0)}% approved` : 'none decided', `${pct(c.block, n).toFixed(1)}% of requests`][i]}</div></div>`).join('')}</div>
@@ -1512,13 +1512,13 @@ function vScenario(m, key) {
     body: `<div class="scn-bar">
       <div class="seg" role="tablist" aria-label="Scenario">${Object.values(SCEN).map(s => `<button role="tab" type="button" data-sc="${s.key}" aria-selected="${s.key === SCN.sc}" class="${s.key === SCN.sc ? 'on' : ''}">${s.tab}</button>`).join('')}</div>
       <div class="scn-ctl" role="group" aria-label="Playback controls"><button class="btn" id="scPrev" aria-label="Previous step">‹</button><button class="btn pri" id="scPlay">${SCN.playing ? 'Pause' : SCN.i >= SCN_STEPS.length - 1 ? 'Replay' : 'Play'}</button><button class="btn" id="scNext" aria-label="Next step">›</button><button class="btn" id="scReplay">Replay</button>
-      <label class="spd"><span class="sr">Speed</span><select class="inp" id="scSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+      <label class="spd"><span class="sr">Speed</span><select class="inp" id="scSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
     </div>
     <p class="scn-title">${esc(M.sc.title)}</p>
     <div class="dots" role="group" aria-label="Steps">${SCN_STEPS.map((s, k) => `<button type="button" class="dot${k === SCN.i ? ' on' : ''}${k < SCN.i ? ' past' : ''}" data-step="${k}" aria-label="Step ${k + 1}: ${s[1]}" ${k === SCN.i ? 'aria-current="step"' : ''}></button>`).join('')}<span class="dotlbl mono" id="scLbl">${SCN.i < 0 ? 'Ready' : `Step ${SCN.i + 1}/${SCN_STEPS.length} · ${SCN_STEPS[SCN.i][1]}`}</span></div>
     <div class="syncbar" aria-live="off"><span class="syncdot" aria-hidden="true"></span>In sync: <b id="scSync">${SCN.i < 0 ? 'Ready to play' : SCN_STEPS[SCN.i][1]}</b></div>
     <div class="seg phone-tabs" role="tablist" aria-label="Which side to show"><button role="tab" type="button" data-pane="emp" aria-selected="${SCN.tab === 'emp'}">Employee view</button><button role="tab" type="button" data-pane="gate" aria-selected="${SCN.tab === 'gate'}">Behind the scenes</button></div>
-    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>`}
+    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l" tabindex="0" role="region" aria-label="Employee view, scrollable">${scnLeft(M)}</div><div class="sp-r" tabindex="0" role="region" aria-label="Behind the scenes, scrollable">${scnRight(M)}</div></div>`}
     <p class="sr" id="scLive" aria-live="polite"></p>` });
   document.title = 'Live scenario · Sluice AI Data Gate';
   $('#scSpeed').value = String(SCN.speed);
@@ -1528,9 +1528,15 @@ function vScenario(m, key) {
 }
 function scnRender(announce) {
   const m = $('#main'); if (!m || !location.hash.startsWith('#/scenario')) return;
-  const y = window.scrollY; vScenario(m, null); window.scrollTo(0, y);
+  const y = window.scrollY, l0 = $('.sp-l'), r0 = $('.sp-r'), ls = l0 ? l0.scrollTop : 0, rs = r0 ? r0.scrollTop : 0, lh = l0 ? l0.scrollHeight : 0, fk = document.activeElement && document.activeElement.closest && document.activeElement.closest('.sp-l,.sp-r');
+  vScenario(m, null); window.scrollTo(0, y);
   if (announce && SCN.i >= 0) $('#scLive').textContent = `Step ${SCN.i + 1} of ${SCN_STEPS.length}: ${SCN_STEPS[SCN.i][1]}`;
-  const cur = $('.rsteps .rs.now'); if (cur && SCN.playing) cur.scrollIntoView({ block: 'nearest' });
+  const l1 = $('.sp-l'), r1 = $('.sp-r');
+  if (SCN.i > 0) { if (l1) { l1.scrollTop = ls; if (l1.scrollHeight > lh + 4) l1.scrollTo({ top: l1.scrollHeight, behavior: 'smooth' }); } if (r1) r1.scrollTop = rs; }
+  const cur = $('.rsteps .rs.now');
+  if (cur && r1 && SCN.i >= 0 && getComputedStyle(r1).overflowY === 'auto') { const cr = cur.getBoundingClientRect(), rr = r1.getBoundingClientRect(); if (cr.bottom > rr.bottom - 8) r1.scrollTo({ top: r1.scrollTop + Math.min(cr.top - rr.top - 8, cr.bottom - rr.bottom + 14), behavior: 'smooth' }); else if (cr.top < rr.top) r1.scrollTo({ top: r1.scrollTop + cr.top - rr.top - 8, behavior: 'smooth' }); }
+  else if (cur && SCN.playing) cur.scrollIntoView({ block: 'nearest' });
+  if (fk) { const f = $(fk.classList.contains('sp-l') ? '.sp-l' : '.sp-r'); if (f) f.focus({ preventScroll: true }); }
 }
 function scnStop() { SCN.playing = false; clearTimeout(SCN.timer); }
 function scnTick() {
@@ -1682,7 +1688,7 @@ function vAbout(m) {
     acts: '<button class="btn" id="showW">Show the intro again</button><a class="btn pri" href="#/compose">Try it</a>',
     body: `<div class="about">
       <div class="alert info">${ic('about')}<div>This is a portfolio prototype by <b>Idan Azarya</b>. <b>Ophira Mutual Insurance is a fictional company</b> and every name, ID number, card number and event is synthetic. No AI model is called and nothing you type leaves your browser.</div></div>
-      <section class="hero" aria-labelledby="heroA"><div class="hero-t"><span class="hero-k">Live scenario · split screen</span><h2 id="heroA">Watch a 60-second scenario</h2><p>Two guided walkthroughs, text and code upload, play like a short video. They show the employee's view next to the gate pipeline, from interception to the audit record.</p></div><div class="hero-a"><a class="btn pri" href="#/scenario/text">Play scenario A · Text</a><a class="btn" href="#/scenario/code">Play scenario B · Code upload</a></div></section>
+      <section class="hero" aria-labelledby="heroA"><div class="hero-t"><span class="hero-k">Live scenario · split screen</span><h2 id="heroA">Watch a 60-second scenario</h2><p>Two guided walkthroughs, text and code upload, play like a short video. They show the employee's view next to the gate pipeline, from interception to the audit record.</p></div><div class="hero-a"><a class="btn pri" href="#/scenario/text">Play scenario A · Text</a><a class="btn" href="#/scenario/code">Play scenario B · Code upload</a><button type="button" class="btn" data-demo>Watch the demo video</button></div></section>
       <h2>The problem</h2><p>Employees want to use AI assistants to write, summarize and analyse. That is useful, but it creates a new way for sensitive data to leak. Someone pastes a customer list into a free chatbot to "clean it up", or shares a config file that still holds a password. Once that data reaches a public tool, the company can't take it back, and it may be breaking privacy law or contracts.</p>
       <p>Blocking AI entirely doesn't work: people find a way around it. The better answer is a gate that lets safe work through and stops only what is risky.</p>
       <h2>How Sluice works</h2>
@@ -1728,3 +1734,35 @@ function boot2() { renderPersona(); route(); }
   await loadData(); boot2();
   if (!LS.get('welcomed', false)) openWelcome();
 })();
+
+/* ---------- Demo video player (modal) ---------- */
+const DEMO = { secs: 87, mp4: 'video/sluice_demo.mp4', vtt: 'video/sluice_demo.vtt', poster: 'video/poster.jpg', tr: 'video/transcript.json' };
+const demoT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function openDemo(opener) {
+  if (document.getElementById('demoDlg')) return;
+  const d = document.createElement('dialog'); d.id = 'demoDlg'; d.setAttribute('aria-labelledby', 'dvTitle');
+  d.innerHTML = `<div class="wl-h"><div><h2 id="dvTitle">Watch the demo</h2><p>${DEMO.secs} seconds, recorded from this app: the live split screen, with the employee on the left and the gate working behind the scenes on the right, for a code upload and for a text with ID, card and salary, ending on the outcome screen. All data is synthetic.</p></div><button class="xbtn" id="dvX" aria-label="Close">${ic('x')}</button></div>
+  <div class="dv-b"><video id="demoV" controls preload="metadata" playsinline poster="${DEMO.poster}" aria-label="Sluice demo video, ${DEMO.secs} seconds"><source src="${DEMO.mp4}" type="video/mp4"><track kind="captions" src="${DEMO.vtt}" srclang="en" label="Step descriptions (English)">Your browser can't play this video. <a href="${DEMO.mp4}">Download the MP4</a>.</video>
+  <details class="dv-tr"><summary>Transcript</summary><ol id="demoTr" aria-label="Transcript, press a line to jump to it"><li class="muted">Loading…</li></ol></details></div>
+  <div class="wl-f"><a class="btn" href="${DEMO.mp4}" download>${ic('dl')}Download MP4</a><span style="flex:1"></span><button class="btn pri" id="dvClose">Close</button></div>`;
+  document.body.append(d);
+  const v = d.querySelector('#demoV'); let url = null;
+  const close = () => { v.pause(); d.close(); };
+  d.addEventListener('close', () => { if (url) URL.revokeObjectURL(url); d.remove(); (opener && opener.isConnected ? opener : document.querySelector('.tb-demo'))?.focus(); });
+  d.querySelector('#dvX').onclick = close; d.querySelector('#dvClose').onclick = close;
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  d.showModal(); v.focus();
+  // Cloudflare Pages answers Range requests with the whole file, so a streamed video can't seek.
+  // Load it once into a blob URL, which is seekable, so the transcript and the scrubber can jump.
+  fetch(DEMO.mp4).then(r => r.ok ? r.blob() : Promise.reject()).then(blob => {
+    if (!d.isConnected || v.dataset.blob) return;
+    const t = v.currentTime, playing = !v.paused; v.dataset.blob = '1'; url = URL.createObjectURL(blob); v.src = url; v.load();
+    v.addEventListener('loadedmetadata', () => { if (t > 0) v.currentTime = t; if (playing) v.play().catch(() => { }); }, { once: true });
+  }).catch(() => { });
+  fetch(DEMO.tr).then(r => r.json()).then(j => {
+    const ol = d.querySelector('#demoTr'); if (!ol) return;
+    ol.innerHTML = j.cues.map(c => `<li><button type="button" class="dv-seek" data-t="${c.start}"><span class="dv-t">${demoT(c.start)}</span><span><b>${esc(c.step)}</b> ${esc(c.text)}</span></button></li>`).join('');
+    ol.querySelectorAll('.dv-seek').forEach(b => b.onclick = () => { v.currentTime = +b.dataset.t + 0.05; v.play().catch(() => { }); v.focus(); });
+  }).catch(() => { const ol = d.querySelector('#demoTr'); if (ol) ol.innerHTML = '<li>The transcript could not be loaded.</li>'; });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) { e.preventDefault(); openDemo(b); } });

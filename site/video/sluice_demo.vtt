@@ -1,0 +1,65 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Intro: Title card: Sluice, AI Data Gate, by Idan Azarya. Fictional insurer, synthetic data.
+
+2
+00:00:06.650 --> 00:00:12.760
+Code upload: Left: a developer uploads code with a cloud key, a password and an internal host. Right: the gate, live
+
+3
+00:00:12.760 --> 00:00:17.890
+Code upload: Secrets found by pattern and entropy, each match validated
+
+4
+00:00:17.890 --> 00:00:23.040
+Code upload: Policy decides: safe substitutes, not a flat block
+
+5
+00:00:23.040 --> 00:00:29.880
+Code upload: Obviously fake secrets, same length: the code still works
+
+6
+00:00:29.880 --> 00:00:34.790
+Code upload: The AI fixes the code; real values are restored locally
+
+7
+00:00:37.090 --> 00:00:44.440
+Text scenario: Left: an agent pastes an ID, a card, a bank account and a salary into an AI chat. Right: what the gate does
+
+8
+00:00:44.440 --> 00:00:51.270
+Text scenario: Detectors validate every match: ID check digit, card Luhn, IBAN mod-97
+
+9
+00:00:51.270 --> 00:00:53.550
+Text scenario: Policy v16 decides: Substitute, not a flat block
+
+10
+00:00:53.550 --> 00:00:58.140
+Text scenario: The employee is offered a working alternative and accepts it
+
+11
+00:00:58.140 --> 00:01:02.650
+Text scenario: Real values become format-preserving fakes, mapped in a local vault
+
+12
+00:01:02.650 --> 00:01:07.190
+Text scenario: Only the substituted text reaches the AI tool
+
+13
+00:01:07.190 --> 00:01:11.260
+Text scenario: The reply is re-identified locally: real values back, on the employee’s side only
+
+14
+00:01:14.210 --> 00:01:19.080
+Outcome: Protected and done: sensitive values stayed inside, and the employee got the answer
+
+15
+00:01:19.530 --> 00:01:22.590
+Outcome: Without Sluice: a leak or a blocked employee. With Sluice: neither
+
+16
+00:01:23.050 --> 00:01:26.650
+End: End card: sluice-ai-data-gate.pages.dev, GitHub IdanAZ/sluice-ai-data-gate, LinkedIn Idan Azarya.

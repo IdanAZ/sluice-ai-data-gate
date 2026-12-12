@@ -236,13 +236,13 @@ function vScenario(m, key) {
     body: `<div class="scn-bar">
       <div class="seg" role="tablist" aria-label="Scenario">${Object.values(SCEN).map(s => `<button role="tab" type="button" data-sc="${s.key}" aria-selected="${s.key === SCN.sc}" class="${s.key === SCN.sc ? 'on' : ''}">${s.tab}</button>`).join('')}</div>
       <div class="scn-ctl" role="group" aria-label="Playback controls"><button class="btn" id="scPrev" aria-label="Previous step">‹</button><button class="btn pri" id="scPlay">${SCN.playing ? 'Pause' : SCN.i >= SCN_STEPS.length - 1 ? 'Replay' : 'Play'}</button><button class="btn" id="scNext" aria-label="Next step">›</button><button class="btn" id="scReplay">Replay</button>
-      <label class="spd"><span class="sr">Speed</span><select class="inp" id="scSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label></div>
+      <label class="spd"><span class="sr">Speed</span><select class="inp" id="scSpeed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
     </div>
     <p class="scn-title">${esc(M.sc.title)}</p>
     <div class="dots" role="group" aria-label="Steps">${SCN_STEPS.map((s, k) => `<button type="button" class="dot${k === SCN.i ? ' on' : ''}${k < SCN.i ? ' past' : ''}" data-step="${k}" aria-label="Step ${k + 1}: ${s[1]}" ${k === SCN.i ? 'aria-current="step"' : ''}></button>`).join('')}<span class="dotlbl mono" id="scLbl">${SCN.i < 0 ? 'Ready' : `Step ${SCN.i + 1}/${SCN_STEPS.length} · ${SCN_STEPS[SCN.i][1]}`}</span></div>
     <div class="syncbar" aria-live="off"><span class="syncdot" aria-hidden="true"></span>In sync: <b id="scSync">${SCN.i < 0 ? 'Ready to play' : SCN_STEPS[SCN.i][1]}</b></div>
     <div class="seg phone-tabs" role="tablist" aria-label="Which side to show"><button role="tab" type="button" data-pane="emp" aria-selected="${SCN.tab === 'emp'}">Employee view</button><button role="tab" type="button" data-pane="gate" aria-selected="${SCN.tab === 'gate'}">Behind the scenes</button></div>
-    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l">${scnLeft(M)}</div><div class="sp-r">${scnRight(M)}</div></div>`}
+    ${SCN.i >= SCN_STEPS.length - 1 ? scnFinale(M) : `<div class="split" data-show="${SCN.tab}"><div class="sp-l" tabindex="0" role="region" aria-label="Employee view, scrollable">${scnLeft(M)}</div><div class="sp-r" tabindex="0" role="region" aria-label="Behind the scenes, scrollable">${scnRight(M)}</div></div>`}
     <p class="sr" id="scLive" aria-live="polite"></p>` });
   document.title = 'Live scenario · Sluice AI Data Gate';
   $('#scSpeed').value = String(SCN.speed);
@@ -252,9 +252,15 @@ function vScenario(m, key) {
 }
 function scnRender(announce) {
   const m = $('#main'); if (!m || !location.hash.startsWith('#/scenario')) return;
-  const y = window.scrollY; vScenario(m, null); window.scrollTo(0, y);
+  const y = window.scrollY, l0 = $('.sp-l'), r0 = $('.sp-r'), ls = l0 ? l0.scrollTop : 0, rs = r0 ? r0.scrollTop : 0, lh = l0 ? l0.scrollHeight : 0, fk = document.activeElement && document.activeElement.closest && document.activeElement.closest('.sp-l,.sp-r');
+  vScenario(m, null); window.scrollTo(0, y);
   if (announce && SCN.i >= 0) $('#scLive').textContent = `Step ${SCN.i + 1} of ${SCN_STEPS.length}: ${SCN_STEPS[SCN.i][1]}`;
-  const cur = $('.rsteps .rs.now'); if (cur && SCN.playing) cur.scrollIntoView({ block: 'nearest' });
+  const l1 = $('.sp-l'), r1 = $('.sp-r');
+  if (SCN.i > 0) { if (l1) { l1.scrollTop = ls; if (l1.scrollHeight > lh + 4) l1.scrollTo({ top: l1.scrollHeight, behavior: 'smooth' }); } if (r1) r1.scrollTop = rs; }
+  const cur = $('.rsteps .rs.now');
+  if (cur && r1 && SCN.i >= 0 && getComputedStyle(r1).overflowY === 'auto') { const cr = cur.getBoundingClientRect(), rr = r1.getBoundingClientRect(); if (cr.bottom > rr.bottom - 8) r1.scrollTo({ top: r1.scrollTop + Math.min(cr.top - rr.top - 8, cr.bottom - rr.bottom + 14), behavior: 'smooth' }); else if (cr.top < rr.top) r1.scrollTo({ top: r1.scrollTop + cr.top - rr.top - 8, behavior: 'smooth' }); }
+  else if (cur && SCN.playing) cur.scrollIntoView({ block: 'nearest' });
+  if (fk) { const f = $(fk.classList.contains('sp-l') ? '.sp-l' : '.sp-r'); if (f) f.focus({ preventScroll: true }); }
 }
 function scnStop() { SCN.playing = false; clearTimeout(SCN.timer); }
 function scnTick() {

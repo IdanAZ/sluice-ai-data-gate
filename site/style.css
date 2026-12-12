@@ -599,3 +599,24 @@ mark.sc-swap{animation:scSwap .45s ease-out}
 @media (max-width:760px){.fin-cmp{grid-template-columns:1fr;padding:14px}.fin-hero{padding:16px 14px;gap:12px}.fin-shield,.fin-shield svg{width:38px;height:38px}.fin-ht h2{font-size:17px}.fin-recap{padding:4px 14px 14px}.fin-audit,.fin-cta{padding:12px 14px}.fin-recap ol{grid-template-columns:1fr}}
 @media (max-width:520px){.fin-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.fkpi{border-left:0;border-top:1px solid var(--bd2)}.fkpi:nth-child(odd){border-right:1px solid var(--bd2)}.fkpi:nth-child(-n+2){border-top:0}.fkpi:last-child{grid-column:1/-1;border-right:0}}
 .rm.static{cursor:default}.rm:disabled{opacity:1;color:var(--tx)}.rm.static:hover{border-color:var(--bd);background:#fff}
+
+/* demo video */
+.tb-demo svg{width:14px;height:14px;fill:currentColor;stroke:none;margin-right:6px}
+.tb-demo{border-color:#3A404A;margin-right:2px}
+dialog#demoDlg{border:1px solid var(--bd);border-radius:4px;padding:0;width:min(1040px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--tx);overflow:auto}
+dialog#demoDlg::backdrop{background:rgba(21,24,29,.62)}
+.dv-b{padding:14px 22px 6px}
+.dv-b video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 330px);min-height:180px;background:#0E1114;border-radius:3px}
+.dv-tr{margin-top:12px;border:1px solid var(--bd2);border-radius:3px}
+.dv-tr summary{cursor:pointer;padding:8px 12px;font-weight:600;font-size:13px}
+.dv-tr ol{list-style:none;margin:0;padding:0 4px 6px;max-height:190px;overflow:auto}
+.dv-seek{display:flex;gap:12px;width:100%;text-align:left;padding:6px 8px;border:0;background:none;border-radius:3px;font:inherit;font-size:13px;line-height:1.4;cursor:pointer;color:var(--tx)}
+.dv-seek:hover{background:var(--ac-bg)}
+.dv-seek .dv-t{flex:0 0 38px;color:var(--ac);font-variant-numeric:tabular-nums;font-weight:600}
+@media (max-width:860px){.tb-demo span{display:none}.tb-demo svg{margin:0}.tb-demo{padding:0 8px}dialog#demoDlg .wl-h p{display:none}}
+
+@media (min-width:981px){
+ .split{align-items:start}
+ .split .sp-l,.split .sp-r{max-height:calc(100vh - 262px);min-height:380px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+ .split .sp-l:focus-visible,.split .sp-r:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+}
