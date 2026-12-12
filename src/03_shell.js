@@ -79,7 +79,7 @@ function welcomeHTML() {
     <div><h3>Why it depends on who you are</h3><p>The same file can be fine for one person and risky for another. HR can use the company's approved AI for HR work. A salesperson pasting the same salary data into a free public tool is stopped. Rules are set by the security team, not hard-coded.</p></div>
     <div><h3>What it shows about the builder</h3><ul><li>Policy-driven data classification</li><li>A data pipeline from gateway to audit store to dashboard</li><li>Audit analytics and exportable evidence</li><li>Identity-aware access decisions (IAM / IGA)</li></ul></div>
   </div>
-  <div class="wl-f"><span class="muted">Ophira Mutual Insurance is a fictional company. Every name, ID and number is synthetic. No AI model is called and nothing leaves your browser.</span><a class="btn" href="#/about" id="wMore">Read more</a><button class="btn pri" id="wGo">Try it: send something to AI</button></div>`;
+  <div class="wl-f"><span class="muted">Ophira Mutual Insurance is a fictional company. Every name, ID and number is synthetic. No AI model is called and nothing you type leaves your browser.</span><a class="btn" href="#/about" id="wMore">Read more</a><button class="btn pri" id="wGo">Try it: send something to AI</button></div>`;
 }
 function openWelcome() {
   const d = $('#welcome'); d.innerHTML = welcomeHTML();
